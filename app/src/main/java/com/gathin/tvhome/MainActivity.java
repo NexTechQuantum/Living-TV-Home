@@ -150,6 +150,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private SoundPool crowSoundPool;
     private int crowSoundId;
     private boolean crowSoundLoaded;
+    private boolean localActivationVoice;
     private boolean crowTransitionActive;
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
@@ -3867,7 +3868,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 .build();
         crowSoundPool.setOnLoadCompleteListener((pool, sampleId, status) ->
                 crowSoundLoaded = status == 0 && sampleId == crowSoundId);
-        crowSoundId = crowSoundPool.load(this, R.raw.crow_call, 1);
+        int localSound = getResources().getIdentifier("ninja_activation_local", "raw", getPackageName());
+        localActivationVoice = localSound != 0;
+        crowSoundId = crowSoundPool.load(this,
+                localActivationVoice ? localSound : R.raw.crow_call, 1);
     }
 
     @Override public void onBeforeAppLaunch(Runnable launch) {
@@ -3877,10 +3881,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (options.getBoolean(CrowFlightView.SOUND_KEY, true)) {
             prepareCrowSound();
             if (crowSoundLoaded) {
-                int stream = crowSoundPool.play(crowSoundId, 0.32f, 0.32f, 1, 0, 1f);
+                float volume = localActivationVoice ? 0.55f : 0.32f;
+                int stream = crowSoundPool.play(crowSoundId, volume, volume, 1, 0, 1f);
                 if (stream != 0) handler.postDelayed(() -> {
                     if (crowSoundPool != null) crowSoundPool.stop(stream);
-                }, 340L);
+                }, localActivationVoice ? 3000L : 340L);
             }
         }
         if (!options.getBoolean(CrowFlightView.MOTION_KEY, true) || reducedMotion) {

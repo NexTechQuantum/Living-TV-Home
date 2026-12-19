@@ -5,7 +5,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
@@ -14,7 +13,7 @@ import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
-/** Private fork effect: two Sharingan irises follow the focused control. */
+/** Private fork effect: the Mangekyo patterns turn inside the wallpaper's original irises. */
 public final class EyeTrackerView extends View {
     private Bitmap wallpaper;
     private int loadedImage;
@@ -81,8 +80,8 @@ public final class EyeTrackerView extends View {
         canvas.scale(scale, scale);
         canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         if (design.ninjaEyes) {
-            drawEye(canvas, 591f, 367f, 31f, 23f, 25f);
-            drawEye(canvas, 890f, 329f, 54f, 29f, 30f);
+            drawEye(canvas, 590f, 367f, 23f, 17f, 20f);
+            drawEye(canvas, 889f, 329f, 27f, 20f, -12f);
             drawRightHair(canvas);
         }
         canvas.restore();
@@ -132,47 +131,44 @@ public final class EyeTrackerView extends View {
         canvas.restore();
     }
 
-    private void drawEye(Canvas canvas, float cx, float cy, float apertureX, float apertureY, float radius) {
+    private void drawEye(Canvas canvas, float cx, float cy, float radiusX, float radiusY, float tilt) {
         canvas.save();
-        Path aperture = new Path();
-        aperture.addOval(cx - apertureX, cy - apertureY, cx + apertureX,
-                cy + apertureY, Path.Direction.CW);
-        canvas.clipPath(aperture);
-        paint.setShader(null);
-        paint.setStyle(Paint.Style.FILL);
-        float px = cx + gazeX * 4.5f;
-        float py = cy + gazeY * 2.5f;
-        paint.setShader(new RadialGradient(px, py, radius,
-                new int[]{0xFFF7251A, 0xFFD00510, 0xFF74000B},
-                new float[]{0f, 0.72f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawCircle(px, py, radius, paint);
-        paint.setShader(null);
-        paint.setColor(0xFF160006);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(2.2f);
-        canvas.drawCircle(px, py, radius * 0.93f, paint);
-        paint.setStyle(Paint.Style.FILL);
+        canvas.translate(cx, cy);
+        canvas.rotate(tilt);
+        // The narrow axis follows the angle of the painted eye, while its centre never leaves the iris.
+        canvas.scale(radiusX / 26f, radiusY / 26f);
         Path iris = new Path();
-        iris.addCircle(px, py, radius * 0.92f, Path.Direction.CW);
+        iris.addCircle(0f, 0f, 26f, Path.Direction.CW);
         canvas.clipPath(iris);
-        // Itachi's Mangekyo is a three-bladed pinwheel, unlike the small tomoe in a normal Sharingan.
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(new RadialGradient(-5f, -6f, 31f,
+                new int[]{0xFFE82625, 0xFFB70E19, 0xFF35070E},
+                new float[]{0f, 0.60f, 1f}, Shader.TileMode.CLAMP));
+        paint.setAlpha(238);
+        canvas.drawCircle(0f, 0f, 26f, paint);
+        paint.setShader(null);
+        paint.setAlpha(255);
+        paint.setColor(0xFF1E050A);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2.6f);
+        canvas.drawCircle(0f, 0f, 24.7f, paint);
+        paint.setStyle(Paint.Style.FILL);
+        // Focus rotates the pinwheel within a fixed, perspective-shaped iris.
+        canvas.rotate(gazeX * 42f + gazeY * 7f);
         for (int i = 0; i < 3; i++) {
             canvas.save();
-            canvas.rotate(i * 120f, px, py);
+            canvas.rotate(i * 120f);
             Path blade = new Path();
-            blade.moveTo(px - radius * 0.15f, py - radius * 0.12f);
-            blade.cubicTo(px - radius * 0.04f, py - radius * 0.56f,
-                    px + radius * 0.13f, py - radius * 0.78f,
-                    px + radius * 0.41f, py - radius * 0.91f);
-            blade.cubicTo(px + radius * 0.17f, py - radius * 0.86f,
-                    px + radius * 0.08f, py - radius * 0.54f,
-                    px + radius * 0.16f, py - radius * 0.19f);
+            blade.moveTo(-3.9f, -3.1f);
+            blade.cubicTo(-1.0f, -14.6f, 3.4f, -20.3f, 10.7f, -23.7f);
+            blade.cubicTo(4.4f, -22.4f, 2.1f, -14.0f, 4.2f, -4.9f);
             blade.close();
             canvas.drawPath(blade, paint);
             canvas.restore();
         }
-        paint.setColor(0xFFF3261C);
-        canvas.drawCircle(px, py, radius * 0.12f, paint);
+        paint.setColor(0xFFE52624);
+        canvas.drawCircle(0f, 0f, 3.2f, paint);
         canvas.restore();
     }
 

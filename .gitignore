@@ -12,3 +12,5 @@ adbkey*
 backup/
 shots/
 work/
+# Personal audio for a local TV build; the public build uses the licensed crow call.
+app/src/main/res/raw/ninja_activation_local.m4a

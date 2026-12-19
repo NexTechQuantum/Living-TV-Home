@@ -16,6 +16,8 @@ Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja
 
 Beim Öffnen einer App mit dem Ninja-Design erscheinen kurz Krähen und ein Krähenruf ertönt. Bewegung und Ton lassen sich in den Launcher-Einstellungen getrennt ausschalten. Der Ton stammt aus einer gemeinfreien [Aufnahme einer Amerikanerkrähe von G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); eine Stimme aus dem Anime ist nicht enthalten.
 
+Für einen privaten Build kann optional eine Datei `ninja_activation_local.m4a` unter `app/src/main/res/raw/` liegen. Sie ersetzt den Krähenruf, wird von Git ignoriert und gehört nicht zum öffentlichen Quellcode.
+
 Für ein neues Design im Quellcode: Bild unter `app/src/main/res/drawable-nodpi/` ablegen, Titel in `strings.xml` ergänzen und das Design in `DesignCatalog.java` registrieren. `ninjaEyes` bleibt `false`, solange die Augen nicht dieselben Koordinaten haben. Für ein anderes Gesicht braucht es einen eigenen Bewegungseffekt.
 
 Living TV Home erscheint in der App-Liste des Fernsehers und lässt sich auch öffnen, wenn ein anderer Launcher voreingestellt ist. Um es als Startbildschirm festzulegen, drücke Home auf der Fernbedienung und wähle Living TV Home im Android-Dialog.

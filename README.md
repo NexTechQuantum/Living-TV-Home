@@ -16,6 +16,8 @@ Open **Living TV Home → Launcher settings → Background design**. Use Left an
 
 With the ninja design, a short crow flight and crow call play when you open an app. **Launcher settings** has separate switches for the crow motion and sound. The sound is a public-domain [American Crow recording by G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); no anime voice recording is included.
 
+A personal build can place an optional `ninja_activation_local.m4a` in `app/src/main/res/raw/` to replace the crow sound. That file is ignored by Git and is never part of the public source.
+
 To add a design to the source, place its image in `app/src/main/res/drawable-nodpi/`, add its title to `strings.xml`, and register it in `DesignCatalog.java`. Mark `ninjaEyes` as `false` unless the artwork uses the same eye coordinates; create a dedicated motion effect for a different face.
 
 You can open Living TV Home from the TV's app list, even if another launcher is the default. To make it the Home screen, press the remote's Home button and choose Living TV Home when Android asks.

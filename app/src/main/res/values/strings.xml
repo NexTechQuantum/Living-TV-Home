@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Living TV Home</string>
     <string name="crow_motion_state">Itachi crows on OK: %1$s</string>
-    <string name="crow_sound_state">Crow sound on OK: %1$s</string>
+    <string name="crow_sound_state">Ninja sound on OK: %1$s</string>
     <string name="inputs">Inputs</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Settings</string>
