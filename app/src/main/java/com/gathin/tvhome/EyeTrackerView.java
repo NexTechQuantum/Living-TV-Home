@@ -81,11 +81,11 @@ public final class EyeTrackerView extends View {
         canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         if (design.ninjaEyes) {
             if (DesignCatalog.NINJA_CLASSIC.equals(design.id)) {
-                drawEye(canvas, 581f, 370f, 31f, 23f, 23f, 20f, false);
-                drawEye(canvas, 887f, 326f, 55f, 30f, 32f, -12f, false);
+                drawEye(canvas, 581f, 370f, 23f, 20f, false);
+                drawEye(canvas, 887f, 326f, 32f, -12f, false);
             } else {
-                drawEye(canvas, 581f, 370f, 31f, 23f, 23f, 20f, true);
-                drawEye(canvas, 887f, 326f, 55f, 30f, 32f, -12f, true);
+                drawEye(canvas, 581f, 370f, 23f, 20f, true);
+                drawEye(canvas, 887f, 326f, 32f, -12f, true);
             }
             drawRightHair(canvas);
         }
@@ -137,14 +137,26 @@ public final class EyeTrackerView extends View {
     }
 
     /** Both designs share the original iris placement, eye mask and gaze offset. */
-    private void drawEye(Canvas canvas, float cx, float cy,
-                         float apertureX, float apertureY, float radius, float tilt,
+    private void drawEye(Canvas canvas, float cx, float cy, float radius, float tilt,
                          boolean mangekyo) {
         canvas.save();
-        Path aperture = new Path();
-        aperture.addOval(cx - apertureX, cy - apertureY, cx + apertureX,
-                cy + apertureY, Path.Direction.CW);
-        canvas.clipPath(aperture);
+        // Traced from the owner's marked screenshot. The upper edge follows the eyelid;
+        // the coloured iris cannot paint over the lid or the white of the eye.
+        Path opening = new Path();
+        if (cx < 700f) {
+            opening.moveTo(556f, 350f);
+            opening.cubicTo(571f, 348f, 592f, 352f, 601f, 365f);
+            opening.cubicTo(607f, 380f, 595f, 392f, 581f, 393f);
+            opening.cubicTo(564f, 393f, 555f, 381f, 556f, 350f);
+        } else {
+            opening.moveTo(855f, 313f);
+            opening.cubicTo(873f, 307f, 897f, 305f, 910f, 309f);
+            opening.cubicTo(923f, 316f, 923f, 334f, 908f, 348f);
+            opening.cubicTo(894f, 359f, 870f, 356f, 859f, 341f);
+            opening.cubicTo(855f, 333f, 854f, 323f, 855f, 313f);
+        }
+        opening.close();
+        canvas.clipPath(opening);
         // The source irises follow the slanted eyelids, rather than facing the screen flat.
         canvas.rotate(tilt, cx, cy);
         canvas.scale(1f, 0.82f, cx, cy);
@@ -153,10 +165,11 @@ public final class EyeTrackerView extends View {
         // Keep the entire moving symbol within the iris even at either end of the dock.
         float px = cx + gazeX * 4f;
         float py = cy + gazeY * 2.5f;
-        paint.setShader(new RadialGradient(cx, cy, radius,
-                new int[]{0xEEDF281C, 0xDDB9090A, 0x004F0208},
-                new float[]{0f, 0.56f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawCircle(cx, cy, radius, paint);
+        float fillRadius = cx < 700f ? 34f : 43f;
+        paint.setShader(new RadialGradient(cx, cy, fillRadius,
+                new int[]{0xEEDF281C, 0xDDB9090A, 0xAA4F0208},
+                new float[]{0f, 0.50f, 1f}, Shader.TileMode.CLAMP));
+        canvas.drawCircle(cx, cy, fillRadius, paint);
         paint.setShader(null);
         paint.setColor(0xFF250308);
         paint.setStyle(Paint.Style.FILL);
