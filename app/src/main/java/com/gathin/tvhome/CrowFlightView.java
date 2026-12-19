@@ -58,7 +58,7 @@ final class CrowFlightView extends View {
             float startY = (0.39f + (i % 4 - 1.5f) * 0.012f) * h;
             float x = startX + (END_X[i] * w - startX) * progress;
             float y = startY + (END_Y[i] * h - startY) * progress;
-            float size = (23f + (i % 3) * 5f) * getResources().getDisplayMetrics().density
+            float size = (27f + (i % 3) * 5f) * getResources().getDisplayMetrics().density
                     * (0.55f + progress * 0.65f);
             canvas.save();
             canvas.translate(x, y);

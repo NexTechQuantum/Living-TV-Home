@@ -12,9 +12,9 @@ Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja
 
 ## Bedienung am Fernseher
 
-Öffne **Living TV Home → Launcher settings → Background design**. Sieh dir **Itachi Sharingan** oder **Kein Design** mit Links und Rechts auf der Fernbedienung an und drücke OK. Weitere Designs erscheinen dort, sobald sie mit einem App-Update ausgeliefert werden. Die Ninja-Augen bewegen sich nur beim Ninja-Design; andere Designs können eigene Effekte erhalten.
+Öffne **Living TV Home → Launcher settings → Background design**. Sieh dir **Itachi Sharingan** (die ursprünglichen Augen), **Itachi Mangekyou** (größere, geneigte Augen, die der Auswahl folgen und sich drehen) oder **Kein Design** mit Links und Rechts auf der Fernbedienung an und drücke OK. Weitere Designs erscheinen dort, sobald sie mit einem App-Update ausgeliefert werden. Die Ninja-Effekte gehören nur zu den beiden Ninja-Designs; andere Designs können eigene Effekte erhalten.
 
-Beim Öffnen einer App mit dem Ninja-Design erscheinen kurz Krähen und ein Krähenruf ertönt. Bewegung und Ton lassen sich in den Launcher-Einstellungen getrennt ausschalten. Der Ton stammt aus einer gemeinfreien [Aufnahme einer Amerikanerkrähe von G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); eine Stimme aus dem Anime ist nicht enthalten.
+Beim Öffnen einer App mit einem der Ninja-Designs erscheinen kurz Krähen und ein Krähenruf ertönt. Bewegung und Ton lassen sich in den Launcher-Einstellungen direkt unter der Designkarte getrennt ausschalten. Der Ton stammt aus einer gemeinfreien [Aufnahme einer Amerikanerkrähe von G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); eine Stimme aus dem Anime ist nicht enthalten.
 
 Für einen privaten Build kann optional eine Datei `ninja_activation_local.m4a` unter `app/src/main/res/raw/` liegen. Sie ersetzt den Krähenruf, wird von Git ignoriert und gehört nicht zum öffentlichen Quellcode.
 

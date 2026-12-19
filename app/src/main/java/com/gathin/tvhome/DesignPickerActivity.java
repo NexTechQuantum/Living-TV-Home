@@ -48,7 +48,7 @@ public final class DesignPickerActivity extends Activity {
         card.setId(View.generateViewId());
         ImageView preview = card.findViewById(R.id.designImage);
         EyeTrackerView motionPreview = null;
-        if (DesignCatalog.NINJA.equals(id)) {
+        if (DesignCatalog.hasNinjaEyes(id)) {
             preview.setVisibility(View.GONE);
             motionPreview = new EyeTrackerView(this, null);
             motionPreview.setPreviewDesign(id);

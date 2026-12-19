@@ -527,7 +527,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         coocaaSources = cfg.coocaaSources;
 
         root = findViewById(R.id.root);
-        if (DesignCatalog.NINJA.equals(DesignCatalog.selected(this))) prepareCrowSound();
+        if (DesignCatalog.hasNinjaEyes(DesignCatalog.selected(this))) prepareCrowSound();
         eyeTracker = findViewById(R.id.eyeTracker);
         root.setBackgroundColor(cfg.backgroundColor);
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
@@ -3876,7 +3876,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override public void onBeforeAppLaunch(Runnable launch) {
         if (crowTransitionActive) return;
-        if (!DesignCatalog.NINJA.equals(DesignCatalog.selected(this))) { launch.run(); return; }
+        if (!DesignCatalog.hasNinjaEyes(DesignCatalog.selected(this))) { launch.run(); return; }
         SharedPreferences options = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
         if (options.getBoolean(CrowFlightView.SOUND_KEY, true)) {
             prepareCrowSound();

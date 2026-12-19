@@ -289,7 +289,7 @@ public final class LauncherSettingsActivity extends Activity {
         }
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
-        boolean ninja = DesignCatalog.NINJA.equals(DesignCatalog.selected(this));
+        boolean ninja = DesignCatalog.hasNinjaEyes(DesignCatalog.selected(this));
         crowMotionChoice.setVisibility(ninja ? View.VISIBLE : View.GONE);
         crowSoundChoice.setVisibility(ninja ? View.VISIBLE : View.GONE);
         crowMotionChoice.setText(getString(R.string.crow_motion_state,

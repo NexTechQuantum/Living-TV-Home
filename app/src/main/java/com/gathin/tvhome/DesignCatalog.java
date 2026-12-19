@@ -6,6 +6,7 @@ import android.content.Context;
 final class DesignCatalog {
     static final String KEY = "living_design";
     static final String NINJA = "ninja";
+    static final String NINJA_CLASSIC = "ninja_classic";
     static final String NONE = "none";
 
     private DesignCatalog() { }
@@ -27,7 +28,10 @@ final class DesignCatalog {
     }
 
     static final Design[] DESIGNS = {
-            new Design(NINJA, R.string.design_ninja, R.string.design_ninja_description,
+            new Design(NINJA_CLASSIC, R.string.design_ninja, R.string.design_ninja_description,
+                    R.drawable.ninja_wallpaper, true),
+            // Keep the existing id so owners who selected the current design stay on Mangekyo.
+            new Design(NINJA, R.string.design_ninja_mangekyo, R.string.design_ninja_mangekyo_description,
                     R.drawable.ninja_wallpaper, true),
             // Future example: new Design("terminator", R.string.design_terminator,
             //         R.string.design_terminator_description,
@@ -42,5 +46,10 @@ final class DesignCatalog {
     static Design find(String id) {
         for (Design design : DESIGNS) if (design.id.equals(id)) return design;
         return null;
+    }
+
+    static boolean hasNinjaEyes(String id) {
+        Design design = find(id);
+        return design != null && design.ninjaEyes;
     }
 }

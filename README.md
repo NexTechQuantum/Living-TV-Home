@@ -12,9 +12,9 @@ The screenshot shows the first included design, **Itachi Sharingan**: a rainy ni
 
 ## Use on the TV
 
-Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview **Itachi Sharingan** or **No design**, then press OK. New designs will appear in the gallery when we bundle them in an app update. The ninja eyes move only with the ninja design; other designs can have their own effects.
+Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview **Itachi Sharingan** (the original eyes), **Itachi Mangekyou** (larger, angled eyes that track and turn), or **No design**, then press OK. New designs will appear in the gallery when we bundle them in an app update. The ninja effects work only with the two ninja designs; other designs can have their own effects.
 
-With the ninja design, a short crow flight and crow call play when you open an app. **Launcher settings** has separate switches for the crow motion and sound. The sound is a public-domain [American Crow recording by G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); no anime voice recording is included.
+With either ninja design, a short crow flight and crow call play when you open an app. **Launcher settings**, directly below the design card, has separate switches for the crow motion and sound. The sound is a public-domain [American Crow recording by G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); no anime voice recording is included.
 
 A personal build can place an optional `ninja_activation_local.m4a` in `app/src/main/res/raw/` to replace the crow sound. That file is ignored by Git and is never part of the public source.
 

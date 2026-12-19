@@ -65,12 +65,14 @@
     <string name="design_label">Hintergrunddesign</string>
     <string name="design_state">Hintergrunddesign: %1$s</string>
     <string name="design_ninja">Itachi Sharingan</string>
+    <string name="design_ninja_mangekyo">Itachi Mangekyou</string>
     <string name="design_none">Kein Design</string>
     <string name="design_gallery_title">Design für deinen Startbildschirm</string>
     <string name="design_gallery_subtitle">Sieh dir das Bild an, bevor du es auf dem Fernseher verwendest.</string>
     <string name="design_gallery_hint">Mit Links und Rechts wählen, mit OK anwenden. Zurück öffnet die Einstellungen.</string>
     <string name="design_selected">AKTUELL</string>
     <string name="design_ninja_description">Regenszene · Augen folgen der Auswahl</string>
+    <string name="design_ninja_mangekyo_description">Regenszene · Mangekyou-Augen folgen und drehen sich</string>
     <string name="design_none_description">Dunkler Startbildschirm ohne Bild</string>
     <string name="settings_design_hint">Designs mit großer Vorschau ansehen</string>
     <string name="settings_intro">Mach deinen Fernseher zu deinem</string>
