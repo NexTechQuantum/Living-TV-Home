@@ -1,49 +1,48 @@
-# Ninja TV Home
+# Living TV Home
 
-Ein Android-TV-Launcher mit fünf App-Plätzen und einem Ninja-Hintergrund im Regen. Die roten Sharingan-Augen folgen der ausgewählten App sowie den Schaltflächen Eingänge, WLAN und Einstellungen. Die Haare liegen beim rechten Auge wieder im Vordergrund. Dieser persönliche Fork basiert auf [CleanYourTV](https://github.com/Gathin23/cleanyourtv) und wurde auf einem Sony BRAVIA 4K UR3 mit Android TV 10 getestet.
+Living TV Home ist ein Android-TV-Launcher auf Basis von [CleanYourTV](https://github.com/Gathin23/cleanyourtv), **Launcher-Version 3.7**. CleanYourTV und seine Mitwirkenden liefern den Launcher, die App-Navigation, Einstellungen und die Gerätekompatibilität. Dieses unabhängige Projekt ergänzt mitgelieferte Hintergrunddesigns und optionale Bewegungseffekte. Die Arbeit von CleanYourTV wird ausdrücklich als Grundlage genannt.
 
-![Ninja TV Home auf einem Sony-Fernseher](docs/preview.png)
+Das Bild zeigt das erste mitgelieferte Design: einen Ninja im Regen mit animierten Augen. Die Designauswahl kann in späteren Versionen weitere von uns gestaltete Bilder enthalten, etwa einen Terminator. Nutzer wählen aus den Designs der App; Bilder aus der eigenen Galerie werden nicht importiert.
+
+![Ninja-Beispiel auf einem Sony Android TV](docs/preview.png)
 
 [English guide](README.md)
 
-## Funktionen
+## Bedienung am Fernseher
 
-- Fünf Plätze im Dock: zunächst 30nama, YouTube, Joyn, Prime Video und OwnTV. Fehlende Apps werden übersprungen oder durch installierte Apps ersetzt.
-- Animierter Sharingan-Blick für die Apps im Dock und die drei oberen Schaltflächen.
-- Nur Quellcode: Die APK wird selbst erstellt. Eine Deinstallation oder Deaktivierung von TV-Apps ist nicht nötig.
-- Keine Internet-Berechtigung und kein Netzwerkdienst im Launcher.
+Öffne **Living TV Home → Launcher settings → Background design**. Wähle **Ninja im Regen** oder **Kein Design**. Weitere Designs erscheinen dort, sobald sie mit einem App-Update ausgeliefert werden. Die Ninja-Augen bewegen sich nur beim Ninja-Design; andere Designs können eigene Effekte erhalten.
 
-## Erstellen
+Für ein neues Design im Quellcode: Bild unter `app/src/main/res/drawable-nodpi/` ablegen, Titel in `strings.xml` ergänzen und das Design in `DesignCatalog.java` registrieren. `ninjaEyes` bleibt `false`, solange die Augen nicht dieselben Koordinaten haben. Für ein anderes Gesicht braucht es einen eigenen Bewegungseffekt.
 
-JDK 17, Android SDK Platform 34 und Build Tools 36.0.0 installieren. Im Projektordner ausführen:
+Living TV Home erscheint in der App-Liste des Fernsehers und lässt sich auch öffnen, wenn ein anderer Launcher voreingestellt ist. Um es als Startbildschirm festzulegen, drücke Home auf der Fernbedienung und wähle Living TV Home im Android-Dialog.
+
+Das Dock hat anfangs fünf Plätze: 30nama, YouTube, Joyn, Prime Video und OwnTV. Fehlende Apps werden durch installierte Apps ersetzt. Die Liste kann vor dem Bauen in `app/src/main/res/values/config.xml` angepasst werden. Weitere Einstellungen sind direkt am Fernseher erreichbar.
+
+## Bauen und installieren
+
+Benötigt werden JDK 17, Android SDK Platform 34 und Build Tools 34.0.0. Baue die APK aus dem Quellcode:
 
 ```sh
 ./gradlew assembleDebug
 ```
 
-Unter Windows: `gradlew.bat assembleDebug`. Die APK liegt anschließend unter `app/build/outputs/apk/debug/app-debug.apk`. Falls das SDK an einem anderen Ort liegt, eine nicht versionierte Datei `local.properties` mit `sdk.dir=/Pfad/zum/Android/Sdk` anlegen.
+Unter Windows: `gradlew.bat assembleDebug`. Die APK liegt unter `app/build/outputs/apk/debug/app-debug.apk`. Bei Bedarf kann `sdk.dir=/path/to/Android/Sdk` in einer nicht eingecheckten `local.properties` stehen.
 
-## Auf einem Android-TV installieren
-
-1. Fernseher und Computer mit demselben Netzwerk verbinden. Am Fernseher **Einstellungen → System → Info** öffnen und bei Bedarf siebenmal auf den Build-Eintrag drücken. In den Entwickleroptionen **ADB-Debugging** einschalten. Manche Geräte benötigen zusätzlich **Netzwerk-Debugging** oder **Wireless Debugging**.
-2. Die lokale IP-Adresse des Fernsehers in dessen Netzwerkeinstellungen nachsehen und unten für `<TV_IP>` einsetzen. Die Abfrage zur Computerautorisierung am Fernseher bestätigen.
-3. APK installieren:
+Computer und Android TV müssen im selben Netzwerk sein. Aktiviere ADB-Debugging am Fernseher und bestätige den eigenen Computer. Ersetze `<TV_IP>` durch die lokale Adresse des Fernsehers:
 
 ```sh
 adb connect <TV_IP>:5555
 adb -s <TV_IP>:5555 install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-4. Auf der Fernbedienung **Home** drücken und **Ninja TV Home** als Standard auswählen. Falls die Auswahl nicht erscheint, den folgenden Android-Befehl verwenden und danach Home drücken:
+Wenn Android keine Auswahl für den Startbildschirm zeigt:
 
 ```sh
 adb -s <TV_IP>:5555 shell cmd package set-home-activity --user 0 dev.nextechquantum.ninjatvhome/com.gathin.tvhome.MainActivity
 ```
 
-5. Alle fünf Apps sowie Eingänge, WLAN und Einstellungen durchgehen und die Augenbewegung prüfen. Die App-Pakete und das Layout lassen sich in `app/src/main/res/values/config.xml` ändern; danach erneut erstellen und installieren. Die Vorgaben stammen von einem einzelnen Fernseher.
-
-Nach der Einrichtung Debugging in den Entwickleroptionen ausschalten und bei Bedarf die ADB-Autorisierungen widerrufen. Der ursprüngliche Launcher und wichtige Systempakete bleiben aktiviert.
+Die Paket-ID `dev.nextechquantum.ninjatvhome` bleibt wegen der Update-Kompatibilität bestehen. Wer zuvor eine eigene `launcherApplicationId` verwendet hat, muss denselben Wert erneut verwenden. Den ursprünglichen TV-Launcher und wichtige Systempakete nicht entfernen. Debugging nach Abschluss ausschalten, sofern es nicht bewusst aktiviert bleiben soll.
 
 ## Herkunft und Lizenz
 
-Launcher-Basis: [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), MIT-Lizenz. Siehe [LICENSE](LICENSE) und [FONT-LICENSE-OFL.txt](FONT-LICENSE-OFL.txt). Das Ninja-Motiv und die Augenanimation gehören zu dieser persönlichen Gestaltung. Dieses inoffizielle Fanprojekt steht in keiner Verbindung zu Sony oder den dargestellten Streamingdiensten.
+**Launcher-Grundlage:** [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) und seine Mitwirkenden, unter der [MIT-Lizenz](LICENSE). Die mitgelieferten Designs und Augenbewegung sind unsere Ergänzungen. Dieses Projekt ist nicht mit CleanYourTV, Sony oder den gezeigten Streamingdiensten verbunden.

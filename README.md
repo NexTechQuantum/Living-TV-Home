@@ -1,49 +1,48 @@
-# Ninja TV Home
+# Living TV Home
 
-A five-app Android TV launcher with a rainy ninja wallpaper. Its red three-tomoe eyes follow the focused dock app and the Inputs, Wi-Fi, and Settings controls. Foreground hair remains in front of the right eye. Built as a personal fork of [CleanYourTV](https://github.com/Gathin23/cleanyourtv), tested on a Sony BRAVIA 4K UR3 running Android TV 10.
+Living TV Home is an Android TV launcher built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv) **launcher 3.7**. CleanYourTV and its contributors provide the launcher, app navigation, settings, and device compatibility. This independent project adds bundled background designs and optional motion effects. It does not claim the CleanYourTV work as its own.
 
-![Ninja TV Home on a Sony TV](docs/preview.png)
+The screenshot shows the first included design: a rainy ninja with animated eyes. The design selector is ready for more artwork included in future versions, such as a Terminator design. Users choose among designs shipped with the app; the app does not import images from the user's gallery.
+
+![Example ninja design on a Sony Android TV](docs/preview.png)
 
 [Deutsche Anleitung](README.de.md)
 
-## What is included
+## Use on the TV
 
-- Five dock positions, initially set to 30nama, YouTube, Joyn, Prime Video, and OwnTV. Missing apps are skipped or filled from installed apps.
-- Animated Sharingan gaze for the dock and the three top controls.
-- Source code only. Build the APK yourself. No debloating or package disabling is needed.
-- No launcher Internet permission or network service. The launcher reads the TV's local app and input information.
+Open **Living TV Home → Launcher settings → Background design**. Choose **Rainy ninja** or **No design**. New designs will appear here when we bundle them in an app update. The ninja eyes move only with the ninja design; other designs can have their own effects.
 
-## Build
+To add a design to the source, place its image in `app/src/main/res/drawable-nodpi/`, add its title to `strings.xml`, and register it in `DesignCatalog.java`. Mark `ninjaEyes` as `false` unless the artwork uses the same eye coordinates; create a dedicated motion effect for a different face.
 
-Install JDK 17 and Android SDK Platform 34 with Build Tools 36.0.0. From this repository:
+You can open Living TV Home from the TV's app list, even if another launcher is the default. To make it the Home screen, press the remote's Home button and choose Living TV Home when Android asks.
+
+The initial dock has five positions: 30nama, YouTube, Joyn, Prime Video, and OwnTV. Missing apps are filled from installed apps. You can change this list in `app/src/main/res/values/config.xml` before building. Other launcher settings can be changed on the TV.
+
+## Build and install
+
+Install JDK 17, Android SDK Platform 34, and Build Tools 34.0.0. Build from source:
 
 ```sh
 ./gradlew assembleDebug
 ```
 
-On Windows use `gradlew.bat assembleDebug`. The APK is at `app/build/outputs/apk/debug/app-debug.apk`. If your SDK is in a nonstandard location, create an untracked `local.properties` containing `sdk.dir=/path/to/Android/Sdk`.
+On Windows use `gradlew.bat assembleDebug`. The APK is at `app/build/outputs/apk/debug/app-debug.apk`. If needed, put `sdk.dir=/path/to/Android/Sdk` in an untracked `local.properties` file.
 
-## Install on an Android TV
-
-1. Connect the TV and computer to the same network. On the TV, open **Settings → System → About** and press the Build entry seven times if Developer options are hidden. Enable **ADB debugging** in Developer options. Some TVs also require **Network debugging** or **Wireless debugging**.
-2. Find the TV's local IP in its network settings. Replace `<TV_IP>` below with that address. If a permission prompt appears on the TV, approve your own computer.
-3. Install the APK:
+Connect the computer and Android TV to the same network, enable ADB debugging in the TV's Developer options, and approve your own computer on the TV. Replace `<TV_IP>` with the TV's local IP:
 
 ```sh
 adb connect <TV_IP>:5555
 adb -s <TV_IP>:5555 install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-4. Press **Home** on the TV remote and choose **Ninja TV Home** as the default launcher. If your TV does not show the chooser, use the non-destructive Android command below and then press Home:
+If the Home chooser does not appear, Android can set the launcher explicitly:
 
 ```sh
 adb -s <TV_IP>:5555 shell cmd package set-home-activity --user 0 dev.nextechquantum.ninjatvhome/com.gathin.tvhome.MainActivity
 ```
 
-5. Move through all five dock apps and Inputs, Wi-Fi, and Settings to check the gaze. You can change the dock packages and layout in `app/src/main/res/values/config.xml`, then rebuild and reinstall. The defaults reflect one TV; they are not required packages.
+The default package ID remains `dev.nextechquantum.ninjatvhome` for upgrade compatibility. If you previously built with a custom `launcherApplicationId`, use the same value again; Android treats a different package ID as another app. Do not remove the stock launcher or core TV packages. Turn debugging off when you are finished, unless you intentionally keep it enabled.
 
-After setup, turn debugging off in the TV's Developer options and revoke ADB authorizations if you no longer need them. Leave the TV's stock launcher and core packages enabled; this project does not require removing anything.
+## Credit and license
 
-## Credits and license
-
-Launcher base: [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), MIT license. See [LICENSE](LICENSE) and [FONT-LICENSE-OFL.txt](FONT-LICENSE-OFL.txt). The ninja artwork and eye overlay are part of this personal visual customization. This is an unofficial fan project, unaffiliated with Sony or the represented streaming services.
+**Launcher foundation:** [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), by its original contributors, under the [MIT license](LICENSE). Their launcher and compatibility improvements are the foundation of this project. The bundled designs and eye tracking are our additions. This project is not affiliated with CleanYourTV, Sony, or the streaming services shown in the example.

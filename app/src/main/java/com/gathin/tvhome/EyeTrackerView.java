@@ -16,9 +16,8 @@ import android.view.animation.DecelerateInterpolator;
 
 /** Private fork effect: two Sharingan irises follow the focused control. */
 public final class EyeTrackerView extends View {
-    private static final float SOURCE_W = 1672f;
-    private static final float SOURCE_H = 941f;
-    private final Bitmap wallpaper;
+    private Bitmap wallpaper;
+    private int loadedImage;
     private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float gazeX;
@@ -27,7 +26,6 @@ public final class EyeTrackerView extends View {
 
     public EyeTrackerView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        wallpaper = BitmapFactory.decodeResource(getResources(), R.drawable.ninja_wallpaper);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -57,16 +55,29 @@ public final class EyeTrackerView extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        DesignCatalog.Design design = DesignCatalog.find(DesignCatalog.selected(getContext()));
+        if (design == null) {
+            if (wallpaper != null) { wallpaper.recycle(); wallpaper = null; loadedImage = 0; }
+            return;
+        }
+        if (loadedImage != design.image) {
+            if (wallpaper != null) wallpaper.recycle();
+            wallpaper = BitmapFactory.decodeResource(getResources(), design.image);
+            loadedImage = design.image;
+        }
         if (wallpaper == null || getWidth() == 0 || getHeight() == 0) return;
-        float scale = Math.max(getWidth() / SOURCE_W, getHeight() / SOURCE_H);
+        float sourceW = wallpaper.getWidth(), sourceH = wallpaper.getHeight();
+        float scale = Math.max(getWidth() / sourceW, getHeight() / sourceH);
         canvas.save();
-        canvas.translate((getWidth() - SOURCE_W * scale) / 2f,
-                (getHeight() - SOURCE_H * scale) / 2f);
+        canvas.translate((getWidth() - sourceW * scale) / 2f,
+                (getHeight() - sourceH * scale) / 2f);
         canvas.scale(scale, scale);
         canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
-        drawEye(canvas, 591f, 368f, 31f, 23f, 25f);
-        drawEye(canvas, 894f, 337f, 55f, 28f, 31f);
-        drawRightHair(canvas);
+        if (design.ninjaEyes) {
+            drawEye(canvas, 591f, 368f, 31f, 23f, 25f);
+            drawEye(canvas, 894f, 337f, 55f, 28f, 31f);
+            drawRightHair(canvas);
+        }
         canvas.restore();
     }
 
