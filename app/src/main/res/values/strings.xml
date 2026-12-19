@@ -3,6 +3,9 @@
     <string name="app_name">Living TV Home</string>
     <string name="crow_motion_state">Itachi crows on OK: %1$s</string>
     <string name="crow_sound_state">Ninja sound on OK: %1$s</string>
+    <string name="settings_effects">EFFECTS</string>
+    <string name="sound_effects">Sound effects</string>
+    <string name="sound_effects_hint">Each design plays its own sound when you open an app</string>
     <string name="inputs">Inputs</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Settings</string>

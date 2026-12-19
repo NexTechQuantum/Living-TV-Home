@@ -77,6 +77,9 @@
     <string name="settings_design_hint">Designs mit großer Vorschau ansehen</string>
     <string name="settings_intro">Mach deinen Fernseher zu deinem</string>
     <string name="settings_appearance">AUSSEHEN</string>
+    <string name="settings_effects">EFFEKTE</string>
+    <string name="sound_effects">Soundeffekte</string>
+    <string name="sound_effects_hint">Jedes Design spielt beim Öffnen einer App seinen eigenen Ton ab</string>
     <string name="settings_layout">LAYOUT &amp; VERHALTEN</string>
     <string name="wallpaper_applied">Hintergrundbild geändert</string>
     <string name="wallpaper_theme_default">Vorgabe des Designs</string>

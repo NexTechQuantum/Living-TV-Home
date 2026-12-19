@@ -39,7 +39,6 @@ public final class LauncherSettingsActivity extends Activity {
     private EyeTrackerView motionPreview;
     private View designCard;
     private TextView animationsChoice;
-    private TextView crowMotionChoice;
     private TextView crowSoundChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -141,15 +140,8 @@ public final class LauncherSettingsActivity extends Activity {
             changed();
             refresh();
         });
-        crowMotionChoice = findViewById(R.id.crowMotionChoice);
         crowSoundChoice = findViewById(R.id.crowSoundChoice);
-        crowMotionChoice.setOnClickListener(v -> {
-            boolean next = !choices.getBoolean(CrowFlightView.MOTION_KEY, true);
-            choices.edit().putBoolean(CrowFlightView.MOTION_KEY, next).apply();
-            changed();
-            refresh();
-        });
-        crowSoundChoice.setOnClickListener(v -> {
+        findViewById(R.id.soundCard).setOnClickListener(v -> {
             boolean next = !choices.getBoolean(CrowFlightView.SOUND_KEY, true);
             choices.edit().putBoolean(CrowFlightView.SOUND_KEY, next).apply();
             changed();
@@ -289,13 +281,9 @@ public final class LauncherSettingsActivity extends Activity {
         }
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
-        boolean ninja = DesignCatalog.hasNinjaEyes(DesignCatalog.selected(this));
-        crowMotionChoice.setVisibility(ninja ? View.VISIBLE : View.GONE);
-        crowSoundChoice.setVisibility(ninja ? View.VISIBLE : View.GONE);
-        crowMotionChoice.setText(getString(R.string.crow_motion_state,
-                getString(choices.getBoolean(CrowFlightView.MOTION_KEY, true) ? R.string.on : R.string.off)));
-        crowSoundChoice.setText(getString(R.string.crow_sound_state,
-                getString(choices.getBoolean(CrowFlightView.SOUND_KEY, true) ? R.string.on : R.string.off)));
+        boolean soundEnabled = choices.getBoolean(CrowFlightView.SOUND_KEY, true);
+        crowSoundChoice.setText(soundEnabled ? R.string.on : R.string.off);
+        crowSoundChoice.setAlpha(soundEnabled ? 1f : 0.55f);
         advancedChoice.setText(getString(R.string.advanced_effects_state,
                 getString(advancedEffects ? R.string.on : R.string.off)));
         advancedChoice.setEnabled(animations);

@@ -17,25 +17,28 @@ final class DesignCatalog {
         final int description;
         final int image;
         final boolean ninjaEyes;
+        final String activationSound;
 
-        Design(String id, int label, int description, int image, boolean ninjaEyes) {
+        Design(String id, int label, int description, int image, boolean ninjaEyes,
+               String activationSound) {
             this.id = id;
             this.label = label;
             this.description = description;
             this.image = image;
             this.ninjaEyes = ninjaEyes;
+            this.activationSound = activationSound;
         }
     }
 
     static final Design[] DESIGNS = {
             new Design(NINJA_CLASSIC, R.string.design_ninja, R.string.design_ninja_description,
-                    R.drawable.ninja_wallpaper, true),
+                    R.drawable.ninja_wallpaper, true, "classic_activation_local"),
             // Keep the existing id so owners who selected the current design stay on Mangekyo.
             new Design(NINJA, R.string.design_ninja_mangekyo, R.string.design_ninja_mangekyo_description,
-                    R.drawable.ninja_wallpaper, true),
+                    R.drawable.ninja_wallpaper, true, "ninja_activation_local"),
             // Future example: new Design("terminator", R.string.design_terminator,
             //         R.string.design_terminator_description,
-            //         R.drawable.terminator_wallpaper, false),
+            //         R.drawable.terminator_wallpaper, false, "terminator_activation_local"),
     };
 
     static String selected(Context context) {

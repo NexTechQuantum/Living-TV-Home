@@ -81,11 +81,11 @@ public final class EyeTrackerView extends View {
         canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         if (design.ninjaEyes) {
             if (DesignCatalog.NINJA_CLASSIC.equals(design.id)) {
-                drawEye(canvas, 591f, 368f, 31f, 23f, 25f, false);
-                drawEye(canvas, 894f, 337f, 55f, 28f, 31f, false);
+                drawEye(canvas, 581f, 370f, 31f, 23f, 23f, 20f, false);
+                drawEye(canvas, 887f, 326f, 55f, 30f, 32f, -12f, false);
             } else {
-                drawEye(canvas, 591f, 368f, 31f, 23f, 25f, true);
-                drawEye(canvas, 894f, 337f, 55f, 28f, 31f, true);
+                drawEye(canvas, 581f, 370f, 31f, 23f, 23f, 20f, true);
+                drawEye(canvas, 887f, 326f, 55f, 30f, 32f, -12f, true);
             }
             drawRightHair(canvas);
         }
@@ -138,25 +138,27 @@ public final class EyeTrackerView extends View {
 
     /** Both designs share the original iris placement, eye mask and gaze offset. */
     private void drawEye(Canvas canvas, float cx, float cy,
-                         float apertureX, float apertureY, float radius, boolean mangekyo) {
+                         float apertureX, float apertureY, float radius, float tilt,
+                         boolean mangekyo) {
         canvas.save();
         Path aperture = new Path();
         aperture.addOval(cx - apertureX, cy - apertureY, cx + apertureX,
                 cy + apertureY, Path.Direction.CW);
         canvas.clipPath(aperture);
+        // The source irises follow the slanted eyelids, rather than facing the screen flat.
+        canvas.rotate(tilt, cx, cy);
+        canvas.scale(1f, 0.82f, cx, cy);
         paint.setShader(null);
         paint.setStyle(Paint.Style.FILL);
-        float px = cx + gazeX * 5.5f;
-        float py = cy + gazeY * 3.5f;
+        // Keep the entire moving symbol within the iris even at either end of the dock.
+        float px = cx + gazeX * 4f;
+        float py = cy + gazeY * 2.5f;
         paint.setShader(new RadialGradient(cx, cy, radius,
-                new int[]{0xFFDF281C, 0xFFB9090A, 0xFF4F0208},
-                new float[]{0f, 0.68f, 1f}, Shader.TileMode.CLAMP));
+                new int[]{0xEEDF281C, 0xDDB9090A, 0x004F0208},
+                new float[]{0f, 0.56f, 1f}, Shader.TileMode.CLAMP));
         canvas.drawCircle(cx, cy, radius, paint);
         paint.setShader(null);
         paint.setColor(0xFF250308);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1.8f);
-        canvas.drawCircle(cx, cy, radius * 0.90f, paint);
         paint.setStyle(Paint.Style.FILL);
         Path iris = new Path();
         iris.addCircle(cx, cy, radius * 0.88f, Path.Direction.CW);
@@ -167,20 +169,20 @@ public final class EyeTrackerView extends View {
             return;
         }
         paint.setStyle(Paint.Style.STROKE);
-        canvas.drawCircle(px, py, radius * 0.68f, paint);
+        canvas.drawCircle(px, py, radius * 0.55f, paint);
         paint.setStyle(Paint.Style.FILL);
-        canvas.drawCircle(px, py, radius * 0.20f, paint);
+        canvas.drawCircle(px, py, radius * 0.17f, paint);
         for (int i = 0; i < 3; i++) {
             float angle = (float) (i * 2 * Math.PI / 3 - Math.PI / 2);
-            float tx = px + (float) Math.cos(angle) * radius * 0.66f;
-            float ty = py + (float) Math.sin(angle) * radius * 0.66f;
-            canvas.drawCircle(tx, ty, radius * 0.15f, paint);
+            float tx = px + (float) Math.cos(angle) * radius * 0.53f;
+            float ty = py + (float) Math.sin(angle) * radius * 0.53f;
+            canvas.drawCircle(tx, ty, radius * 0.12f, paint);
             Path tail = new Path();
-            tail.moveTo(tx - radius * 0.13f, ty - radius * 0.04f);
-            tail.quadTo(tx + radius * 0.10f, ty - radius * 0.23f,
-                    tx + radius * 0.25f, ty - radius * 0.14f);
-            tail.quadTo(tx + radius * 0.06f, ty + radius * 0.04f,
-                    tx - radius * 0.13f, ty - radius * 0.04f);
+            tail.moveTo(tx - radius * 0.10f, ty - radius * 0.03f);
+            tail.quadTo(tx + radius * 0.08f, ty - radius * 0.17f,
+                    tx + radius * 0.17f, ty - radius * 0.11f);
+            tail.quadTo(tx + radius * 0.05f, ty + radius * 0.03f,
+                    tx - radius * 0.10f, ty - radius * 0.03f);
             canvas.save();
             canvas.rotate((float) Math.toDegrees(angle) + 90f, tx, ty);
             canvas.drawPath(tail, paint);
@@ -194,7 +196,7 @@ public final class EyeTrackerView extends View {
         canvas.save();
         canvas.translate(px, py);
         canvas.rotate(gazeX * 40f + gazeY * 7f);
-        float r = irisRadius * 0.79f;
+        float r = irisRadius * 0.65f;
         paint.setShader(null);
         paint.setColor(0xFF1E050A);
         paint.setStyle(Paint.Style.FILL);

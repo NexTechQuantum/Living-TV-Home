@@ -91,14 +91,56 @@
         </LinearLayout>
 
         <TextView
-            android:id="@+id/crowMotionChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="14dp" />
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/settings_effects"
+            android:textColor="#FFFF7385"
+            android:letterSpacing="0.13"
+            android:textSize="13sp" />
 
-        <TextView
-            android:id="@+id/crowSoundChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="10dp" />
+        <LinearLayout
+            android:id="@+id/soundCard"
+            android:layout_width="match_parent"
+            android:layout_height="82dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/settings_choice_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sound_effects"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="20sp" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/sound_effects_hint"
+                    android:textColor="#FFADBAC9"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/crowSoundChoice"
+                android:layout_width="84dp"
+                android:layout_height="38dp"
+                android:gravity="center"
+                android:background="@drawable/sound_state_bg"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
