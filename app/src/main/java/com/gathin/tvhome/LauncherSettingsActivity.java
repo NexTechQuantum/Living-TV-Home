@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -34,6 +35,9 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView wallpaperChoice;
+    private ImageView designPreview;
+    private EyeTrackerView motionPreview;
+    private View designCard;
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -123,7 +127,9 @@ public final class LauncherSettingsActivity extends Activity {
             reverseRow(clockChoices);
         }
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
-        wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
+        designPreview = findViewById(R.id.designPreview);
+        designCard = findViewById(R.id.designCard);
+        designCard.setOnClickListener(v -> startActivity(new Intent(this, DesignPickerActivity.class)));
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
@@ -172,41 +178,18 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         refresh();
-        if (config.launcherSettingsButton) reorderChoice.requestFocus();
-        else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
+        designCard.requestFocus();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (choices != null && wallpaperChoice != null) refresh();
     }
 
     private void reverseRow(TextView[] views) {
         LinearLayout row = (LinearLayout) views[0].getParent();
         row.removeAllViews();
         for (int i = views.length - 1; i >= 0; i--) row.addView(views[i]);
-    }
-
-    private void showWallpaperPicker() {
-        DesignCatalog.Design[] designs = DesignCatalog.DESIGNS;
-        String[] labels = new String[designs.length + 1];
-        int checked = designs.length;
-        String current = DesignCatalog.selected(this);
-        for (int i = 0; i < designs.length; i++) {
-            labels[i] = getString(designs[i].label);
-            if (designs[i].id.equals(current)) checked = i;
-        }
-        labels[designs.length] = getString(R.string.design_none);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.design_label)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    String id = which == designs.length ? DesignCatalog.NONE : designs[which].id;
-                    SharedPreferences.Editor edit = choices.edit().putString(DesignCatalog.KEY, id);
-                    if (DesignCatalog.NONE.equals(id))
-                        edit.putString(Config.WALLPAPER_CHOICE_KEY, WallpaperRotation.CHOICE_NONE);
-                    else edit.remove(Config.WALLPAPER_CHOICE_KEY);
-                    edit.apply();
-                    changed();
-                    refresh();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
     }
 
     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
@@ -296,6 +279,28 @@ public final class LauncherSettingsActivity extends Activity {
         DesignCatalog.Design design = DesignCatalog.find(DesignCatalog.selected(this));
         wallpaperChoice.setText(getString(R.string.design_state,
                 design == null ? getString(R.string.design_none) : getString(design.label)));
+        if (design == null) {
+            if (motionPreview != null) motionPreview.setVisibility(View.GONE);
+            designPreview.setVisibility(View.VISIBLE);
+            designPreview.setImageDrawable(null);
+            designPreview.setBackgroundResource(R.drawable.design_none_preview);
+        } else if (design.ninjaEyes) {
+            if (motionPreview == null) {
+                motionPreview = new EyeTrackerView(this, null);
+                motionPreview.setPreviewDesign(design.id);
+                LinearLayout parent = (LinearLayout) designPreview.getParent();
+                parent.addView(motionPreview, 0,
+                        new LinearLayout.LayoutParams(designPreview.getLayoutParams().width,
+                                designPreview.getLayoutParams().height));
+            }
+            designPreview.setVisibility(View.GONE);
+            motionPreview.setVisibility(View.VISIBLE);
+        } else {
+            if (motionPreview != null) motionPreview.setVisibility(View.GONE);
+            designPreview.setVisibility(View.VISIBLE);
+            designPreview.setBackgroundResource(R.drawable.design_none_preview);
+            designPreview.setImageResource(design.image);
+        }
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         followThemeChoice.setSelected(!hasOnTvChoices());
     }

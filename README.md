@@ -2,15 +2,17 @@
 
 Living TV Home is an Android TV launcher built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv) **launcher 3.7**. CleanYourTV and its contributors provide the launcher, app navigation, settings, and device compatibility. This independent project adds bundled background designs and optional motion effects. It does not claim the CleanYourTV work as its own.
 
-The screenshot shows the first included design: a rainy ninja with animated eyes. The design selector is ready for more artwork included in future versions, such as a Terminator design. Users choose among designs shipped with the app; the app does not import images from the user's gallery.
+The screenshot shows the first included design, **Itachi Sharingan**: a rainy ninja with animated eyes. A full-screen gallery previews each bundled design before selection. More artwork can be added in future versions, such as a Terminator design. Users choose among designs shipped with the app; the app does not import images from the user's gallery.
 
 ![Example ninja design on a Sony Android TV](docs/preview.png)
+
+![Built-in design gallery on Android TV](docs/design-gallery.png)
 
 [Deutsche Anleitung](README.de.md)
 
 ## Use on the TV
 
-Open **Living TV Home → Launcher settings → Background design**. Choose **Rainy ninja** or **No design**. New designs will appear here when we bundle them in an app update. The ninja eyes move only with the ninja design; other designs can have their own effects.
+Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview **Itachi Sharingan** or **No design**, then press OK. New designs will appear in the gallery when we bundle them in an app update. The ninja eyes move only with the ninja design; other designs can have their own effects.
 
 To add a design to the source, place its image in `app/src/main/res/drawable-nodpi/`, add its title to `strings.xml`, and register it in `DesignCatalog.java`. Mark `ninjaEyes` as `false` unless the artwork uses the same eye coordinates; create a dedicated motion effect for a different face.
 

@@ -17,9 +17,87 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/launcher_settings"
+            android:text="@string/app_name"
             android:textColor="#FFFFFFFF"
             android:textSize="34sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/settings_intro"
+            android:textColor="#FFADBAC9"
+            android:textSize="17sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/settings_appearance"
+            android:textColor="#FFFF7385"
+            android:letterSpacing="0.13"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:id="@+id/designCard"
+            android:layout_width="match_parent"
+            android:layout_height="108dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="8dp"
+            android:background="@drawable/design_card_bg"
+            android:focusable="true"
+            android:clickable="true">
+
+            <ImageView
+                android:id="@+id/designPreview"
+                android:layout_width="158dp"
+                android:layout_height="90dp"
+                android:background="@drawable/design_none_preview"
+                android:scaleType="centerCrop"
+                android:contentDescription="@null" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="18dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/wallpaperChoice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="@string/settings_design_hint"
+                    android:textColor="#FFADBAC9"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="14dp"
+                android:text="›"
+                android:textColor="#FFFF7385"
+                android:textSize="28sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:text="@string/settings_layout"
+            android:textColor="#FFFF7385"
+            android:letterSpacing="0.13"
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/reorderChoice"
@@ -106,11 +184,6 @@
             <TextView android:id="@+id/clock12" style="@style/SettingsColumnChoice" android:text="@string/clock_format_12" />
             <TextView android:id="@+id/clock24" style="@style/SettingsColumnChoice" android:text="@string/clock_format_24" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/wallpaperChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp" />
 
         <TextView
             android:id="@+id/animationsChoice"

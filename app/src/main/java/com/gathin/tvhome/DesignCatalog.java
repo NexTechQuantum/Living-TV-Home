@@ -13,20 +13,24 @@ final class DesignCatalog {
     static final class Design {
         final String id;
         final int label;
+        final int description;
         final int image;
         final boolean ninjaEyes;
 
-        Design(String id, int label, int image, boolean ninjaEyes) {
+        Design(String id, int label, int description, int image, boolean ninjaEyes) {
             this.id = id;
             this.label = label;
+            this.description = description;
             this.image = image;
             this.ninjaEyes = ninjaEyes;
         }
     }
 
     static final Design[] DESIGNS = {
-            new Design(NINJA, R.string.design_ninja, R.drawable.ninja_wallpaper, true),
+            new Design(NINJA, R.string.design_ninja, R.string.design_ninja_description,
+                    R.drawable.ninja_wallpaper, true),
             // Future example: new Design("terminator", R.string.design_terminator,
+            //         R.string.design_terminator_description,
             //         R.drawable.terminator_wallpaper, false),
     };
 

@@ -2,15 +2,17 @@
 
 Living TV Home ist ein Android-TV-Launcher auf Basis von [CleanYourTV](https://github.com/Gathin23/cleanyourtv), **Launcher-Version 3.7**. CleanYourTV und seine Mitwirkenden liefern den Launcher, die App-Navigation, Einstellungen und die Gerätekompatibilität. Dieses unabhängige Projekt ergänzt mitgelieferte Hintergrunddesigns und optionale Bewegungseffekte. Die Arbeit von CleanYourTV wird ausdrücklich als Grundlage genannt.
 
-Das Bild zeigt das erste mitgelieferte Design: einen Ninja im Regen mit animierten Augen. Die Designauswahl kann in späteren Versionen weitere von uns gestaltete Bilder enthalten, etwa einen Terminator. Nutzer wählen aus den Designs der App; Bilder aus der eigenen Galerie werden nicht importiert.
+Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja im Regen mit animierten Augen. Eine bildschirmfüllende Galerie zeigt jedes Design vor der Auswahl. Spätere Versionen können weitere von uns gestaltete Bilder enthalten, etwa einen Terminator. Nutzer wählen aus den Designs der App; Bilder aus der eigenen Galerie werden nicht importiert.
 
 ![Ninja-Beispiel auf einem Sony Android TV](docs/preview.png)
+
+![Designgalerie auf Android TV](docs/design-gallery.png)
 
 [English guide](README.md)
 
 ## Bedienung am Fernseher
 
-Öffne **Living TV Home → Launcher settings → Background design**. Wähle **Ninja im Regen** oder **Kein Design**. Weitere Designs erscheinen dort, sobald sie mit einem App-Update ausgeliefert werden. Die Ninja-Augen bewegen sich nur beim Ninja-Design; andere Designs können eigene Effekte erhalten.
+Öffne **Living TV Home → Launcher settings → Background design**. Sieh dir **Itachi Sharingan** oder **Kein Design** mit Links und Rechts auf der Fernbedienung an und drücke OK. Weitere Designs erscheinen dort, sobald sie mit einem App-Update ausgeliefert werden. Die Ninja-Augen bewegen sich nur beim Ninja-Design; andere Designs können eigene Effekte erhalten.
 
 Für ein neues Design im Quellcode: Bild unter `app/src/main/res/drawable-nodpi/` ablegen, Titel in `strings.xml` ergänzen und das Design in `DesignCatalog.java` registrieren. `ninjaEyes` bleibt `false`, solange die Augen nicht dieselben Koordinaten haben. Für ein anderes Gesicht braucht es einen eigenen Bewegungseffekt.
 

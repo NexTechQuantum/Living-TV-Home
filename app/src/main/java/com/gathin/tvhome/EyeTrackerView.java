@@ -18,6 +18,7 @@ import android.view.animation.DecelerateInterpolator;
 public final class EyeTrackerView extends View {
     private Bitmap wallpaper;
     private int loadedImage;
+    private String previewDesign;
     private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private float gazeX;
@@ -27,6 +28,11 @@ public final class EyeTrackerView extends View {
     public EyeTrackerView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    void setPreviewDesign(String id) {
+        previewDesign = id;
+        invalidate();
     }
 
     void trackDockPosition(int position, int columns) {
@@ -55,7 +61,8 @@ public final class EyeTrackerView extends View {
 
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        DesignCatalog.Design design = DesignCatalog.find(DesignCatalog.selected(getContext()));
+        DesignCatalog.Design design = DesignCatalog.find(previewDesign == null
+                ? DesignCatalog.selected(getContext()) : previewDesign);
         if (design == null) {
             if (wallpaper != null) { wallpaper.recycle(); wallpaper = null; loadedImage = 0; }
             return;
