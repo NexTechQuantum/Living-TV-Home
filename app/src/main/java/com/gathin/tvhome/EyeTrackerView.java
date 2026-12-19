@@ -87,7 +87,7 @@ public final class EyeTrackerView extends View {
         sensingTargetY = y;
         if (sensingAnimator != null) sensingAnimator.cancel();
         sensingAnimator = ValueAnimator.ofFloat(0f, 1f);
-        sensingAnimator.setDuration(430L);
+        sensingAnimator.setDuration(520L);
         sensingAnimator.addUpdateListener(a -> {
             sensingProgress = (float) a.getAnimatedValue();
             invalidate();
@@ -99,7 +99,7 @@ public final class EyeTrackerView extends View {
         float fromX = gazeX, fromY = gazeY;
         if (animator != null) animator.cancel();
         animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(260L);
+        animator.setDuration(360L);
         animator.setInterpolator(new DecelerateInterpolator());
         animator.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();
@@ -148,41 +148,53 @@ public final class EyeTrackerView extends View {
     }
 
     private void drawInosukeMotion(Canvas canvas) {
-        // Blend a tiny displacement inside the boar mask. Its outline, arms and swords stay fixed.
-        int layer = canvas.saveLayer(625f, 30f, 1115f, 525f, null);
+        // The middle of the mask follows focus and stays there. A soft edge keeps the
+        // still arms, swords and forest from exposing a rectangular moving patch.
+        int layer = canvas.saveLayer(535f, 0f, 1200f, 620f, null);
         canvas.save();
-        canvas.translate(gazeX * 5f, 0f);
+        canvas.translate(gazeX * 14f, gazeY * 14f);
+        canvas.rotate(-gazeX * 3.1f, 865f, 265f);
         canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         canvas.restore();
         sensingPaint.setStyle(Paint.Style.FILL);
-        sensingPaint.setShader(new RadialGradient(866f, 271f, 245f,
+        sensingPaint.setShader(new RadialGradient(865f, 265f, 315f,
                 new int[]{0xffffffff, 0xffffffff, 0x00ffffff},
-                new float[]{0f, 0.65f, 1f}, Shader.TileMode.CLAMP));
+                new float[]{0f, 0.66f, 1f}, Shader.TileMode.CLAMP));
         sensingPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-        canvas.drawRect(625f, 30f, 1115f, 525f, sensingPaint);
+        canvas.drawRect(535f, 0f, 1200f, 620f, sensingPaint);
         sensingPaint.setXfermode(null);
         sensingPaint.setShader(null);
         canvas.restoreToCount(layer);
 
-        if (sensingProgress >= 1f) return;
-        float t = sensingProgress;
-        float sx = 850f, sy = 330f;
-        float ex = sensingTargetX, ey = sensingTargetY;
-        float px = sx + (ex - sx) * t;
-        float py = sy + (ey - sy) * t;
-        int alpha = (int) (180f * (1f - t));
-        sensingPaint.setStyle(Paint.Style.STROKE);
-        sensingPaint.setStrokeWidth(3.2f);
-        sensingPaint.setColor((alpha << 24) | 0x36dfff);
-        Path wave = new Path();
-        wave.moveTo(sx, sy);
-        wave.quadTo((sx + ex) / 2f, Math.min(sy, ey) - 85f, px, py);
-        canvas.drawPath(wave, sensingPaint);
-        sensingPaint.setStrokeWidth(2.5f);
-        for (int i = 0; i < 2; i++) {
-            canvas.drawCircle(px, py, 14f + i * 19f + t * 14f, sensingPaint);
+        // A persistent mist halo leans toward the focused item. Soft translucent
+        // ellipses replace the old solid beam and rings.
+        canvas.save();
+        canvas.rotate(-gazeX * 7f, 860f, 460f);
+        canvas.scale(1.16f, 0.67f, 860f, 460f);
+        sensingPaint.setShader(new RadialGradient(860f + gazeX * 28f,
+                460f + gazeY * 17f, 440f,
+                new int[]{0x0038cfff, 0x0038cfff, 0x6938cfff, 0x0038cfff},
+                new float[]{0f, 0.42f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+        canvas.drawCircle(860f + gazeX * 28f, 460f + gazeY * 17f, 440f, sensingPaint);
+        canvas.restore();
+
+        float sx = 860f + gazeX * 25f;
+        float sy = 485f + gazeY * 12f;
+        float ex = sensingTargetX;
+        float ey = sensingTargetY;
+        float extent = 0.24f + 0.76f * sensingProgress;
+        for (int i = 0; i < 6; i++) {
+            float t = (i + 1f) / 7f * extent;
+            float bend = (float) Math.sin(Math.PI * t) * (ey > sy ? -75f : 65f);
+            float px = sx + (ex - sx) * t;
+            float py = sy + (ey - sy) * t + bend;
+            float radius = 114f - i * 6f;
+            sensingPaint.setShader(new RadialGradient(px, py, radius,
+                    new int[]{0x703bd8ff, 0x3e3bd8ff, 0x003bd8ff},
+                    new float[]{0f, 0.40f, 1f}, Shader.TileMode.CLAMP));
+            canvas.drawCircle(px, py, radius, sensingPaint);
         }
-        sensingPaint.setStyle(Paint.Style.FILL);
+        sensingPaint.setShader(null);
     }
 
     /** Restore exactly the foreground strand selected in the owner's PSD. */

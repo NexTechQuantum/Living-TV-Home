@@ -3904,7 +3904,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 int stream = crowSoundPool.play(crowSoundId, volume, volume, 1, 0, 1f);
                 if (stream != 0) handler.postDelayed(() -> {
                     if (crowSoundPool != null) crowSoundPool.stop(stream);
-                }, DesignCatalog.INOSUKE.equals(design.id) ? 6400L
+                }, DesignCatalog.INOSUKE.equals(design.id) ? 1950L
                         : (localActivationVoice ? 3000L : 340L));
             }
         }
