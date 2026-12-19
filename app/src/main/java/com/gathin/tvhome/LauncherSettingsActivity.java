@@ -39,6 +39,8 @@ public final class LauncherSettingsActivity extends Activity {
     private EyeTrackerView motionPreview;
     private View designCard;
     private TextView animationsChoice;
+    private TextView crowMotionChoice;
+    private TextView crowSoundChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
     private TextView openOnStartChoice;
@@ -139,6 +141,20 @@ public final class LauncherSettingsActivity extends Activity {
             changed();
             refresh();
         });
+        crowMotionChoice = findViewById(R.id.crowMotionChoice);
+        crowSoundChoice = findViewById(R.id.crowSoundChoice);
+        crowMotionChoice.setOnClickListener(v -> {
+            boolean next = !choices.getBoolean(CrowFlightView.MOTION_KEY, true);
+            choices.edit().putBoolean(CrowFlightView.MOTION_KEY, next).apply();
+            changed();
+            refresh();
+        });
+        crowSoundChoice.setOnClickListener(v -> {
+            boolean next = !choices.getBoolean(CrowFlightView.SOUND_KEY, true);
+            choices.edit().putBoolean(CrowFlightView.SOUND_KEY, next).apply();
+            changed();
+            refresh();
+        });
         advancedChoice = findViewById(R.id.advancedChoice);
         advancedChoice.setOnClickListener(v -> {
             if (advancedEffects) {
@@ -162,6 +178,7 @@ public final class LauncherSettingsActivity extends Activity {
             if (!hasOnTvChoices()) return;
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY).remove(DesignCatalog.KEY)
+                    .remove(CrowFlightView.MOTION_KEY).remove(CrowFlightView.SOUND_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
@@ -272,6 +289,13 @@ public final class LauncherSettingsActivity extends Activity {
         }
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
+        boolean ninja = DesignCatalog.NINJA.equals(DesignCatalog.selected(this));
+        crowMotionChoice.setVisibility(ninja ? View.VISIBLE : View.GONE);
+        crowSoundChoice.setVisibility(ninja ? View.VISIBLE : View.GONE);
+        crowMotionChoice.setText(getString(R.string.crow_motion_state,
+                getString(choices.getBoolean(CrowFlightView.MOTION_KEY, true) ? R.string.on : R.string.off)));
+        crowSoundChoice.setText(getString(R.string.crow_sound_state,
+                getString(choices.getBoolean(CrowFlightView.SOUND_KEY, true) ? R.string.on : R.string.off)));
         advancedChoice.setText(getString(R.string.advanced_effects_state,
                 getString(advancedEffects ? R.string.on : R.string.off)));
         advancedChoice.setEnabled(animations);
@@ -308,6 +332,7 @@ public final class LauncherSettingsActivity extends Activity {
     private boolean hasOnTvChoices() {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
+                || choices.contains(CrowFlightView.MOTION_KEY) || choices.contains(CrowFlightView.SOUND_KEY)
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(DesignCatalog.KEY)
                 || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);

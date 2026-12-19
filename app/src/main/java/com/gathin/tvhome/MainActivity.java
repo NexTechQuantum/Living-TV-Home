@@ -30,6 +30,8 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.media.tv.TvContract;
+import android.media.AudioAttributes;
+import android.media.SoundPool;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.net.ConnectivityManager;
@@ -145,6 +147,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private RecyclerView grid;
     private FrameLayout root;
     private EyeTrackerView eyeTracker;
+    private SoundPool crowSoundPool;
+    private int crowSoundId;
+    private boolean crowSoundLoaded;
+    private boolean crowTransitionActive;
     private WallpaperPlayer wallpaperPlayer;
     private GlassView glass;
     private View ambient;
@@ -520,6 +526,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         coocaaSources = cfg.coocaaSources;
 
         root = findViewById(R.id.root);
+        if (DesignCatalog.NINJA.equals(DesignCatalog.selected(this))) prepareCrowSound();
         eyeTracker = findViewById(R.id.eyeTracker);
         root.setBackgroundColor(cfg.backgroundColor);
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
@@ -1447,6 +1454,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (crowSoundPool != null) { crowSoundPool.release(); crowSoundPool = null; }
         ViewTreeObserver tree = getWindow().getDecorView().getViewTreeObserver();
         if (tree.isAlive()) tree.removeOnGlobalFocusChangeListener(glassFocusListener);
         RemoteKeys.release(this);
@@ -3848,6 +3856,46 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar)
                 ? Gravity.START : Gravity.END);
         rows.getChildAt(0).requestFocus();
+    }
+
+    private void prepareCrowSound() {
+        if (crowSoundPool != null) return;
+        crowSoundPool = new SoundPool.Builder().setMaxStreams(1)
+                .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                .build();
+        crowSoundPool.setOnLoadCompleteListener((pool, sampleId, status) ->
+                crowSoundLoaded = status == 0 && sampleId == crowSoundId);
+        crowSoundId = crowSoundPool.load(this, R.raw.crow_call, 1);
+    }
+
+    @Override public void onBeforeAppLaunch(Runnable launch) {
+        if (crowTransitionActive) return;
+        if (!DesignCatalog.NINJA.equals(DesignCatalog.selected(this))) { launch.run(); return; }
+        SharedPreferences options = getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE);
+        if (options.getBoolean(CrowFlightView.SOUND_KEY, true)) {
+            prepareCrowSound();
+            if (crowSoundLoaded) {
+                int stream = crowSoundPool.play(crowSoundId, 0.32f, 0.32f, 1, 0, 1f);
+                if (stream != 0) handler.postDelayed(() -> {
+                    if (crowSoundPool != null) crowSoundPool.stop(stream);
+                }, 340L);
+            }
+        }
+        if (!options.getBoolean(CrowFlightView.MOTION_KEY, true) || reducedMotion) {
+            launch.run();
+            return;
+        }
+        crowTransitionActive = true;
+        CrowFlightView flock = new CrowFlightView(this);
+        root.addView(flock, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        flock.play(() -> {
+            root.removeView(flock);
+            crowTransitionActive = false;
+            if (!isFinishing() && !isDestroyed()) launch.run();
+        });
     }
 
     /** A tile configured with launch_actions "input:<id>" (config.xml): switch to that TV input directly,

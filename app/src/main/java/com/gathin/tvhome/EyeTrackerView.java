@@ -81,8 +81,8 @@ public final class EyeTrackerView extends View {
         canvas.scale(scale, scale);
         canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         if (design.ninjaEyes) {
-            drawEye(canvas, 591f, 368f, 31f, 23f, 25f);
-            drawEye(canvas, 894f, 337f, 55f, 28f, 31f);
+            drawEye(canvas, 591f, 367f, 31f, 23f, 25f);
+            drawEye(canvas, 890f, 329f, 54f, 29f, 30f);
             drawRightHair(canvas);
         }
         canvas.restore();
@@ -109,6 +109,17 @@ public final class EyeTrackerView extends View {
         hair.lineTo(870f, 375f);
         hair.lineTo(866f, 335f);
         hair.close();
+        hair.moveTo(833f, 285f);
+        hair.lineTo(843f, 285f);
+        hair.lineTo(846f, 379f);
+        hair.lineTo(838f, 379f);
+        hair.close();
+        // The broad centre strand is the most visible one across the pupil.
+        hair.moveTo(865f, 285f);
+        hair.lineTo(881f, 285f);
+        hair.lineTo(881f, 380f);
+        hair.lineTo(868f, 380f);
+        hair.close();
         hair.moveTo(925f, 285f);
         hair.lineTo(934f, 285f);
         hair.lineTo(936f, 348f);
@@ -129,41 +140,39 @@ public final class EyeTrackerView extends View {
         canvas.clipPath(aperture);
         paint.setShader(null);
         paint.setStyle(Paint.Style.FILL);
-        float px = cx + gazeX * 5.5f;
-        float py = cy + gazeY * 3.5f;
-        paint.setShader(new RadialGradient(cx, cy, radius,
-                new int[]{0xFFDF281C, 0xFFB9090A, 0xFF4F0208},
-                new float[]{0f, 0.68f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawCircle(cx, cy, radius, paint);
+        float px = cx + gazeX * 4.5f;
+        float py = cy + gazeY * 2.5f;
+        paint.setShader(new RadialGradient(px, py, radius,
+                new int[]{0xFFF7251A, 0xFFD00510, 0xFF74000B},
+                new float[]{0f, 0.72f, 1f}, Shader.TileMode.CLAMP));
+        canvas.drawCircle(px, py, radius, paint);
         paint.setShader(null);
-        paint.setColor(0xFF250308);
+        paint.setColor(0xFF160006);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1.8f);
-        canvas.drawCircle(cx, cy, radius * 0.90f, paint);
+        paint.setStrokeWidth(2.2f);
+        canvas.drawCircle(px, py, radius * 0.93f, paint);
         paint.setStyle(Paint.Style.FILL);
         Path iris = new Path();
-        iris.addCircle(cx, cy, radius * 0.88f, Path.Direction.CW);
+        iris.addCircle(px, py, radius * 0.92f, Path.Direction.CW);
         canvas.clipPath(iris);
-        paint.setStyle(Paint.Style.STROKE);
-        canvas.drawCircle(px, py, radius * 0.68f, paint);
-        paint.setStyle(Paint.Style.FILL);
-        canvas.drawCircle(px, py, radius * 0.20f, paint);
+        // Itachi's Mangekyo is a three-bladed pinwheel, unlike the small tomoe in a normal Sharingan.
         for (int i = 0; i < 3; i++) {
-            float angle = (float) (i * 2 * Math.PI / 3 - Math.PI / 2);
-            float tx = px + (float) Math.cos(angle) * radius * 0.66f;
-            float ty = py + (float) Math.sin(angle) * radius * 0.66f;
-            canvas.drawCircle(tx, ty, radius * 0.15f, paint);
-            Path tail = new Path();
-            tail.moveTo(tx - radius * 0.13f, ty - radius * 0.04f);
-            tail.quadTo(tx + radius * 0.10f, ty - radius * 0.23f,
-                    tx + radius * 0.25f, ty - radius * 0.14f);
-            tail.quadTo(tx + radius * 0.06f, ty + radius * 0.04f,
-                    tx - radius * 0.13f, ty - radius * 0.04f);
             canvas.save();
-            canvas.rotate((float) Math.toDegrees(angle) + 90f, tx, ty);
-            canvas.drawPath(tail, paint);
+            canvas.rotate(i * 120f, px, py);
+            Path blade = new Path();
+            blade.moveTo(px - radius * 0.15f, py - radius * 0.12f);
+            blade.cubicTo(px - radius * 0.04f, py - radius * 0.56f,
+                    px + radius * 0.13f, py - radius * 0.78f,
+                    px + radius * 0.41f, py - radius * 0.91f);
+            blade.cubicTo(px + radius * 0.17f, py - radius * 0.86f,
+                    px + radius * 0.08f, py - radius * 0.54f,
+                    px + radius * 0.16f, py - radius * 0.19f);
+            blade.close();
+            canvas.drawPath(blade, paint);
             canvas.restore();
         }
+        paint.setColor(0xFFF3261C);
+        canvas.drawCircle(px, py, radius * 0.12f, paint);
         canvas.restore();
     }
 
