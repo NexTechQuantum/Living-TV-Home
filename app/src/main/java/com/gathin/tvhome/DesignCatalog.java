@@ -7,6 +7,7 @@ final class DesignCatalog {
     static final String KEY = "living_design";
     static final String NINJA = "ninja";
     static final String NINJA_CLASSIC = "ninja_classic";
+    static final String INOSUKE = "inosuke";
     static final String NONE = "none";
 
     private DesignCatalog() { }
@@ -36,6 +37,8 @@ final class DesignCatalog {
             // Keep the existing id so owners who selected the current design stay on Mangekyo.
             new Design(NINJA, R.string.design_ninja_mangekyo, R.string.design_ninja_mangekyo_description,
                     R.drawable.ninja_wallpaper, true, "ninja_activation_local"),
+            new Design(INOSUKE, R.string.design_inosuke, R.string.design_inosuke_description,
+                    R.drawable.inosuke_wallpaper, false, "inosuke_activation_local"),
             // Future example: new Design("terminator", R.string.design_terminator,
             //         R.string.design_terminator_description,
             //         R.drawable.terminator_wallpaper, false, "terminator_activation_local"),

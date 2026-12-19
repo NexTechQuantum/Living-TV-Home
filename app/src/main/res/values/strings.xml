@@ -65,6 +65,7 @@
     <string name="design_state">Background design: %1$s</string>
     <string name="design_ninja">Itachi Sharingan</string>
     <string name="design_ninja_mangekyo">Itachi Mangekyou</string>
+    <string name="design_inosuke">Inosuke Hashibira</string>
     <string name="design_none">No design</string>
     <string name="design_gallery_title">Choose your Home design</string>
     <string name="design_gallery_subtitle">Preview the artwork before applying it to your TV.</string>
@@ -72,6 +73,7 @@
     <string name="design_selected">CURRENT</string>
     <string name="design_ninja_description">Rainy scene · eyes follow your selection</string>
     <string name="design_ninja_mangekyo_description">Rainy scene · Mangekyou eyes track and turn</string>
+    <string name="design_inosuke_description">Moonlit forest · head follows focus, blue sensing wave and twin slash</string>
     <string name="design_none_description">Clean, dark Home without artwork</string>
     <string name="settings_design_hint">Browse designs with full-screen previews</string>
     <string name="settings_intro">Make your TV feel like yours</string>

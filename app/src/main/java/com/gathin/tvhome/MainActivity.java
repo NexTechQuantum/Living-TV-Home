@@ -1442,6 +1442,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (id == R.id.btnInputs) eyeTracker.trackTopPosition(0);
             else if (id == R.id.btnWifi) eyeTracker.trackTopPosition(1);
             else if (id == R.id.btnSettings) eyeTracker.trackTopPosition(2);
+            else if (id != R.id.card && DesignCatalog.INOSUKE.equals(DesignCatalog.selected(this))) {
+                int[] focusLocation = new int[2];
+                int[] wallpaperLocation = new int[2];
+                newF.getLocationOnScreen(focusLocation);
+                eyeTracker.getLocationOnScreen(wallpaperLocation);
+                eyeTracker.trackScreenPoint(focusLocation[0] - wallpaperLocation[0]
+                                + newF.getWidth() / 2f,
+                        focusLocation[1] - wallpaperLocation[1] + newF.getHeight() / 2f);
+            }
         }
     };
 
@@ -3895,13 +3904,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 int stream = crowSoundPool.play(crowSoundId, volume, volume, 1, 0, 1f);
                 if (stream != 0) handler.postDelayed(() -> {
                     if (crowSoundPool != null) crowSoundPool.stop(stream);
-                }, localActivationVoice ? 3000L : 340L);
+                }, DesignCatalog.INOSUKE.equals(design.id) ? 6400L
+                        : (localActivationVoice ? 3000L : 340L));
             }
         }
-        if (!design.ninjaEyes || !options.getBoolean(CrowFlightView.MOTION_KEY, true) || reducedMotion) {
+        if (!options.getBoolean(CrowFlightView.MOTION_KEY, true) || reducedMotion) {
             launch.run();
             return;
         }
+        if (DesignCatalog.INOSUKE.equals(design.id)) {
+            crowTransitionActive = true;
+            InosukeSlashView slashes = new InosukeSlashView(this);
+            root.addView(slashes, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            slashes.play(() -> {
+                root.removeView(slashes);
+                crowTransitionActive = false;
+                if (!isFinishing() && !isDestroyed()) launch.run();
+            });
+            return;
+        }
+        if (!design.ninjaEyes) { launch.run(); return; }
         crowTransitionActive = true;
         CrowFlightView flock = new CrowFlightView(this);
         root.addView(flock, new FrameLayout.LayoutParams(
