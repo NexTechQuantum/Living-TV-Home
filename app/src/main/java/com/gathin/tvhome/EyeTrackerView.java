@@ -81,11 +81,11 @@ public final class EyeTrackerView extends View {
         canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         if (design.ninjaEyes) {
             if (DesignCatalog.NINJA_CLASSIC.equals(design.id)) {
-                drawClassicEye(canvas, 591f, 368f, 31f, 23f, 25f);
-                drawClassicEye(canvas, 894f, 337f, 55f, 28f, 31f);
+                drawEye(canvas, 591f, 368f, 31f, 23f, 25f, false);
+                drawEye(canvas, 894f, 337f, 55f, 28f, 31f, false);
             } else {
-                drawEye(canvas, 590f + gazeX * 5.5f, 367f + gazeY * 2f, 27f, 19f, 20f);
-                drawEye(canvas, 889f + gazeX * 7f, 329f + gazeY * 2.5f, 32f, 22f, -12f);
+                drawEye(canvas, 591f, 368f, 31f, 23f, 25f, true);
+                drawEye(canvas, 894f, 337f, 55f, 28f, 31f, true);
             }
             drawRightHair(canvas);
         }
@@ -136,9 +136,9 @@ public final class EyeTrackerView extends View {
         canvas.restore();
     }
 
-    /** Original Sharingan artwork and tracking, retained as its own gallery design. */
-    private void drawClassicEye(Canvas canvas, float cx, float cy,
-                                float apertureX, float apertureY, float radius) {
+    /** Both designs share the original iris placement, eye mask and gaze offset. */
+    private void drawEye(Canvas canvas, float cx, float cy,
+                         float apertureX, float apertureY, float radius, boolean mangekyo) {
         canvas.save();
         Path aperture = new Path();
         aperture.addOval(cx - apertureX, cy - apertureY, cx + apertureX,
@@ -161,6 +161,11 @@ public final class EyeTrackerView extends View {
         Path iris = new Path();
         iris.addCircle(cx, cy, radius * 0.88f, Path.Direction.CW);
         canvas.clipPath(iris);
+        if (mangekyo) {
+            drawMangekyoPattern(canvas, px, py, radius);
+            canvas.restore();
+            return;
+        }
         paint.setStyle(Paint.Style.STROKE);
         canvas.drawCircle(px, py, radius * 0.68f, paint);
         paint.setStyle(Paint.Style.FILL);
@@ -184,44 +189,32 @@ public final class EyeTrackerView extends View {
         canvas.restore();
     }
 
-    private void drawEye(Canvas canvas, float cx, float cy, float radiusX, float radiusY, float tilt) {
+    /** Only the dark symbol moves and turns; the red iris stays attached to the painted eye. */
+    private void drawMangekyoPattern(Canvas canvas, float px, float py, float irisRadius) {
         canvas.save();
-        canvas.translate(cx, cy);
-        canvas.rotate(tilt);
-        // The narrow axis follows the angle of the painted eye, while its centre never leaves the iris.
-        canvas.scale(radiusX / 26f, radiusY / 26f);
-        Path iris = new Path();
-        iris.addCircle(0f, 0f, 26f, Path.Direction.CW);
-        canvas.clipPath(iris);
+        canvas.translate(px, py);
+        canvas.rotate(gazeX * 40f + gazeY * 7f);
+        float r = irisRadius * 0.79f;
         paint.setShader(null);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new RadialGradient(-5f, -6f, 31f,
-                new int[]{0xFFE82625, 0xFFB70E19, 0xFF35070E},
-                new float[]{0f, 0.60f, 1f}, Shader.TileMode.CLAMP));
-        paint.setAlpha(238);
-        canvas.drawCircle(0f, 0f, 26f, paint);
-        paint.setShader(null);
-        paint.setAlpha(255);
         paint.setColor(0xFF1E050A);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(2.6f);
-        canvas.drawCircle(0f, 0f, 24.7f, paint);
         paint.setStyle(Paint.Style.FILL);
-        // Focus rotates the pinwheel within a fixed, perspective-shaped iris.
-        canvas.rotate(gazeX * 42f + gazeY * 7f);
         for (int i = 0; i < 3; i++) {
             canvas.save();
             canvas.rotate(i * 120f);
             Path blade = new Path();
-            blade.moveTo(-3.9f, -3.1f);
-            blade.cubicTo(-1.0f, -14.6f, 3.4f, -20.3f, 10.7f, -23.7f);
-            blade.cubicTo(4.4f, -22.4f, 2.1f, -14.0f, 4.2f, -4.9f);
+            blade.moveTo(-r * 0.21f, -r * 0.09f);
+            blade.cubicTo(-r * 0.29f, -r * 0.58f, -r * 0.06f, -r * 0.88f,
+                    r * 0.47f, -r * 1.02f);
+            blade.cubicTo(r * 0.11f, -r * 0.83f, r * 0.06f, -r * 0.57f,
+                    r * 0.28f, -r * 0.15f);
+            blade.cubicTo(r * 0.04f, -r * 0.09f, -r * 0.10f, -r * 0.02f,
+                    -r * 0.21f, -r * 0.09f);
             blade.close();
             canvas.drawPath(blade, paint);
             canvas.restore();
         }
-        paint.setColor(0xFFE52624);
-        canvas.drawCircle(0f, 0f, 3.2f, paint);
+        paint.setColor(0xFFE3251B);
+        canvas.drawCircle(0f, 0f, r * 0.16f, paint);
         canvas.restore();
     }
 
