@@ -169,17 +169,19 @@ public final class EyeTrackerView extends View {
         if (sensingTargetY < 500f || mistPuff == null) return;
         boolean left = sensingTargetX < 836f;
         float originX = left ? 535f : 1180f;
-        float destinationX = Math.max(90f, Math.min(1580f, sensingTargetX));
-        for (int i = 0; i < 10; i++) {
-            float phase = (mistTime * (0.25f + i * .006f) + i * .137f) % 1f;
+        float destinationX = left
+                ? Math.max(140f, Math.min(610f, sensingTargetX))
+                : Math.max(1130f, Math.min(1540f, sensingTargetX));
+        for (int i = 0; i < 16; i++) {
+            float phase = (mistTime * (0.25f + i * .006f) + i * .103f) % 1f;
             float travel = phase * phase * (3f - 2f * phase);
             float x = originX + (destinationX - originX) * travel
                     + (float) Math.sin(mistTime * .9f + i * 2.4f) * 22f;
-            float y = 670f + (sensingTargetY - 670f) * travel
+            float y = 590f + (650f - 590f) * travel
                     + (float) Math.sin(i * 2.1f + mistTime * .65f) * 24f;
-            float radius = 72f + i % 3 * 20f;
+            float radius = 96f + i % 3 * 24f;
             float fade = Math.min(1f, Math.min(phase * 5f, (1f - phase) * 4f));
-            sensingPaint.setAlpha((int) (170f * fade));
+            sensingPaint.setAlpha((int) (235f * fade));
             canvas.drawBitmap(mistPuff, null,
                     new RectF(x - radius, y - radius * .4f,
                             x + radius, y + radius * .4f), sensingPaint);
