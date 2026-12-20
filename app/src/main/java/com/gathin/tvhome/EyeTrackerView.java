@@ -12,6 +12,7 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -35,11 +36,13 @@ public final class EyeTrackerView extends View {
     private float gazeX;
     private float gazeY = 0.35f;
     private ValueAnimator animator;
-    private ValueAnimator sensingAnimator;
-    private float sensingProgress = 1f;
     private float sensingTargetX = 836f;
     private float sensingTargetY = 760f;
     private final Paint sensingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private Bitmap mistPuff;
+    private float mistTime;
+    private float mistDirection;
+    private long lastMistFrame;
 
     public EyeTrackerView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -87,14 +90,7 @@ public final class EyeTrackerView extends View {
         if (!DesignCatalog.INOSUKE.equals(id)) return;
         sensingTargetX = x;
         sensingTargetY = y;
-        if (sensingAnimator != null) sensingAnimator.cancel();
-        sensingAnimator = ValueAnimator.ofFloat(0f, 1f);
-        sensingAnimator.setDuration(520L);
-        sensingAnimator.addUpdateListener(a -> {
-            sensingProgress = (float) a.getAnimatedValue();
-            invalidate();
-        });
-        sensingAnimator.start();
+        invalidate();
     }
 
     private void track(float x, float y) {
@@ -156,6 +152,7 @@ public final class EyeTrackerView extends View {
     }
 
     private void drawInosukeMotion(Canvas canvas) {
+        drawInosukeMist(canvas);
         // Rotate the transparent head layer over the clean plate.
         int layer = canvas.saveLayer(440f, 0f, 1270f, 690f, null);
         canvas.save();
@@ -164,36 +161,68 @@ public final class EyeTrackerView extends View {
         canvas.drawBitmap(inosukeHeadLayer, 0f, 0f, bitmapPaint);
         canvas.restore();
         canvas.restoreToCount(layer);
+        drawFocusMist(canvas);
 
-        // A persistent mist halo leans toward the focused item. Soft translucent
-        // ellipses replace the old solid beam and rings.
-        canvas.save();
-        canvas.rotate(-gazeX * 7f, 860f, 460f);
-        canvas.scale(1.16f, 0.67f, 860f, 460f);
-        sensingPaint.setShader(new RadialGradient(860f + gazeX * 28f,
-                460f + gazeY * 17f, 440f,
-                new int[]{0x0038cfff, 0x0038cfff, 0x6938cfff, 0x0038cfff},
-                new float[]{0f, 0.42f, 0.72f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawCircle(860f + gazeX * 28f, 460f + gazeY * 17f, 440f, sensingPaint);
-        canvas.restore();
+    }
 
-        float sx = 860f + gazeX * 25f;
-        float sy = 485f + gazeY * 12f;
-        float ex = sensingTargetX;
-        float ey = sensingTargetY;
-        float extent = 0.24f + 0.76f * sensingProgress;
-        for (int i = 0; i < 6; i++) {
-            float t = (i + 1f) / 7f * extent;
-            float bend = (float) Math.sin(Math.PI * t) * (ey > sy ? -75f : 65f);
-            float px = sx + (ex - sx) * t;
-            float py = sy + (ey - sy) * t + bend;
-            float radius = 114f - i * 6f;
-            sensingPaint.setShader(new RadialGradient(px, py, radius,
-                    new int[]{0x703bd8ff, 0x3e3bd8ff, 0x003bd8ff},
-                    new float[]{0f, 0.40f, 1f}, Shader.TileMode.CLAMP));
-            canvas.drawCircle(px, py, radius, sensingPaint);
+    private void drawFocusMist(Canvas canvas) {
+        if (sensingTargetY < 500f || mistPuff == null) return;
+        boolean left = sensingTargetX < 836f;
+        float originX = left ? 535f : 1180f;
+        float destinationX = Math.max(90f, Math.min(1580f, sensingTargetX));
+        for (int i = 0; i < 10; i++) {
+            float phase = (mistTime * (0.25f + i * .006f) + i * .137f) % 1f;
+            float travel = phase * phase * (3f - 2f * phase);
+            float x = originX + (destinationX - originX) * travel
+                    + (float) Math.sin(mistTime * .9f + i * 2.4f) * 22f;
+            float y = 670f + (sensingTargetY - 670f) * travel
+                    + (float) Math.sin(i * 2.1f + mistTime * .65f) * 24f;
+            float radius = 72f + i % 3 * 20f;
+            float fade = Math.min(1f, Math.min(phase * 5f, (1f - phase) * 4f));
+            sensingPaint.setAlpha((int) (170f * fade));
+            canvas.drawBitmap(mistPuff, null,
+                    new RectF(x - radius, y - radius * .4f,
+                            x + radius, y + radius * .4f), sensingPaint);
         }
-        sensingPaint.setShader(null);
+        sensingPaint.setAlpha(255);
+    }
+
+    private void drawInosukeMist(Canvas canvas) {
+        if (mistPuff == null) {
+            mistPuff = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888);
+            Canvas puffCanvas = new Canvas(mistPuff);
+            Paint puffPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            puffPaint.setShader(new RadialGradient(64f, 64f, 63f,
+                    new int[]{0x6034cfff, 0x323ccaff, 0x003ccaff},
+                    new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+            puffCanvas.drawCircle(64f, 64f, 63f, puffPaint);
+        }
+        long now = SystemClock.uptimeMillis();
+        float dt = lastMistFrame == 0 ? 0f : Math.min(0.06f, (now - lastMistFrame) / 1000f);
+        lastMistFrame = now;
+        mistTime += dt;
+        float desired = Math.max(-1f, Math.min(1f, (sensingTargetX - 836f) / 750f));
+        mistDirection += (desired - mistDirection) * Math.min(1f, dt * 2.5f);
+        // Two low banks drift behind the head. Each puff moves independently;
+        // focus bends the whole field without creating a rigid beam.
+        for (int i = 0; i < 18; i++) {
+            float lane = i < 9 ? -1f : 1f;
+            int n = i % 9;
+            float phase = (mistTime * (0.13f + n * 0.011f) + n * 0.173f + (lane > 0 ? .31f : 0f)) % 1f;
+            float x = 836f + lane * (245f + n * 23f)
+                    + mistDirection * phase * 185f
+                    + (float) Math.sin(mistTime * .7f + i * 1.8f) * 29f;
+            float y = 520f + n * 35f - phase * 150f
+                    + (float) Math.sin(mistTime * .55f + i * 1.3f) * 17f;
+            float radius = 105f + (i % 4) * 24f;
+            float fade = Math.min(1f, Math.min(phase * 5f, (1f - phase) * 5f));
+            sensingPaint.setAlpha((int) (125f * fade));
+            canvas.drawBitmap(mistPuff, null,
+                    new RectF(x - radius, y - radius * .55f,
+                            x + radius, y + radius * .55f), sensingPaint);
+        }
+        sensingPaint.setAlpha(255);
+        postInvalidateDelayed(33L);
     }
 
 
@@ -249,7 +278,7 @@ public final class EyeTrackerView extends View {
 
     @Override protected void onDetachedFromWindow() {
         if (animator != null) animator.cancel();
-        if (sensingAnimator != null) sensingAnimator.cancel();
+        lastMistFrame = 0L;
         super.onDetachedFromWindow();
     }
 }
