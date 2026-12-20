@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -21,6 +22,7 @@ public final class NarutoFireGame extends ApplicationAdapter {
     private static final float[] END_X = {35f, 165f, 315f, 470f, 330f, 1115f, 1320f, 1510f, 1655f};
     private static final float[] END_Y = {430f, 270f, 140f, 40f, 610f, 55f, 165f, 330f, 520f};
     private SpriteBatch batch;
+    private ShapeRenderer effects;
     private Texture village, naruto, tailAtlas;
     private Texture spark;
     private TextureRegion villageRegion, narutoRegion;
@@ -37,6 +39,7 @@ public final class NarutoFireGame extends ApplicationAdapter {
 
     @Override public void create() {
         batch = new SpriteBatch();
+        effects = new ShapeRenderer();
         camera = new OrthographicCamera();
         viewport = new FitViewport(W, H, camera);
         camera.setToOrtho(true, W, H);
@@ -68,27 +71,12 @@ public final class NarutoFireGame extends ApplicationAdapter {
                 "float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);" +
                 "return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x)," +
                 "mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}\n" +
-                "void main(){float t=fract(v_uv.x*3.);float side=fract(v_uv.y*3.);" +
-                "vec4 art=texture2D(u_texture,v_uv);float edge=abs(side-.5)*2.;" +
-                "float drift=u_time*(.25+.12*t);" +
-                "float n=noise(vec2(t*17.-drift*2.,side*7.+drift));" +
-                "float fine=noise(vec2(t*73.-u_time*1.6,side*27.+t*11.));" +
-                "float rag=.66+.15*n+.09*fine+.07*sin(t*91.+side*18.-u_time*3.);" +
-                "float alpha=1.-smoothstep(rag,rag+.19,edge);" +
-                "float strand=sin((side-.5)*42.+t*51.+sin(t*19.)*2.-u_time*.55);" +
-                "strand=pow(max(0.,strand),7.);" +
-                "float strand2=sin((side-.5)*83.-t*76.+u_time*.34);" +
-                "strand2=pow(max(0.,strand2),12.);" +
-                "float core=1.-smoothstep(.04,.44,edge);" +
-                "float hot=clamp(core*.72+strand*.58+strand2*.31+fine*.15,0.,1.);" +
-                "vec3 ember=vec3(.75,.075,.002),orange=vec3(1.,.32,.006);" +
-                "vec3 gold=vec3(1.,.69,.035),white=vec3(1.,.96,.62);" +
-                "vec3 col=mix(ember,orange,clamp(1.-edge*.72+n*.12,0.,1.));" +
-                "col=mix(col,gold,clamp(hot*1.1,0.,1.));" +
-                "col=mix(col,white,pow(hot,4.)*.88);" +
-                "alpha*=.76+.24*min(1.,hot+strand*.5);" +
-                "alpha*=1.-smoothstep(.975,1.,t);" +
-                "gl_FragColor=vec4(min(vec3(1.),mix(art.rgb,col,.27)*1.12),art.a*alpha);}\n";
+                "void main(){vec4 art=texture2D(u_texture,v_uv);" +
+                "float t=fract(v_uv.x*3.);float side=fract(v_uv.y*3.);" +
+                "float n=noise(vec2(t*23.-u_time*1.3,side*11.+u_time*.4));" +
+                "float shimmer=.98+.11*n+.06*sin(t*43.-u_time*3.+side*9.);" +
+                "vec3 color=min(vec3(1.),art.rgb*shimmer*1.1);" +
+                "gl_FragColor=vec4(color,art.a*(.94+.06*n));}\n";
         fireShader = new ShaderProgram(vertex, fragment);
         if (!fireShader.isCompiled()) throw new IllegalStateException(fireShader.getLog());
         int vertexCount = TAILS * (SEGMENTS + 1) * 2;
@@ -124,6 +112,10 @@ public final class NarutoFireGame extends ApplicationAdapter {
         batch.begin();
         batch.draw(villageRegion, 0, 0, W, H);
         batch.end();
+        // SpriteBatch.end() disables GL_BLEND. Mesh.render() does not turn it back on.
+        // Without this, transparent pixels of the painted tail atlas become opaque leaves.
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         updateTails();
         fireShader.bind();
         tailAtlas.bind(0);
@@ -152,12 +144,50 @@ public final class NarutoFireGame extends ApplicationAdapter {
         batch.begin();
         batch.draw(narutoRegion, 0, 0, W, H);
         batch.end();
+        drawRasenganAndCloak();
         logClock += dt;
         if (logClock > 3f) {
             Gdx.app.log("NarutoFire", "fps=" + Gdx.graphics.getFramesPerSecond()
                     + " focus=" + focus);
             logClock = 0f;
         }
+    }
+
+    private void drawRasenganAndCloak() {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        effects.setProjectionMatrix(camera.combined);
+        effects.begin(ShapeRenderer.ShapeType.Filled);
+        final float cx = 523f, cy = 325f;
+        for (int ring = 0; ring < 5; ring++) {
+            float radius = 46f + ring * 9f + 4f * (float) Math.sin(seconds * 3.2f);
+            float start = seconds * (1.3f + ring * .21f) + ring * 1.26f;
+            effects.setColor(.42f + ring * .08f, .83f, 1f, .22f);
+            for (int segment = 0; segment < 24; segment++) {
+                float a = start + segment * .081f;
+                float b = a + .081f;
+                effects.rectLine(cx + radius * (float) Math.cos(a),
+                        cy + radius * .7f * (float) Math.sin(a),
+                        cx + radius * (float) Math.cos(b),
+                        cy + radius * .7f * (float) Math.sin(b),
+                        ring % 2 == 0 ? 2.5f : 3.5f);
+            }
+        }
+        final float[] edgeX = {652f, 635f, 666f, 690f, 705f, 715f,
+                920f, 942f, 966f, 993f, 1020f, 1040f};
+        final float[] edgeY = {345f, 410f, 470f, 525f, 600f, 685f,
+                320f, 390f, 475f, 550f, 625f, 705f};
+        effects.setColor(1f, .33f, .03f, .26f);
+        for (int i = 0; i < edgeX.length; i++) {
+            float side = i < 6 ? -1f : 1f;
+            float flicker = (float) Math.sin(seconds * (3.4f + i * .13f) + i * 2.1f);
+            float x = edgeX[i], y = edgeY[i];
+            float tipX = x + side * (26f + flicker * 7f);
+            float tipY = y - 29f - i % 3 * 10f - flicker * 7f;
+            effects.triangle(x, y + 13f, tipX, tipY, x + side * 13f, y + 8f);
+        }
+        effects.end();
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
     }
 
     private void updateTails() {
@@ -178,14 +208,14 @@ public final class NarutoFireGame extends ApplicationAdapter {
                 float dx=3f*u*u*(c1x-startX)+6f*u*t*(c2x-c1x)+3f*t*t*(tipX-c2x);
                 float dy=3f*u*u*(c1y-startY)+6f*u*t*(c2y-c1y)+3f*t*t*(tipY-c2y);
                 float len=Math.max(1f,(float)Math.hypot(dx,dy));
-                float width=(16f+35f*(float)Math.sin(Math.PI*t))*(float)Math.pow(1f-t,.43f);
+                // The atlas cell contains its own transparent flame silhouette. Give it enough
+                // vertical UV space; the earlier narrow ribbon clipped the artwork into a leaf.
+                float width=(95f+46f*(float)Math.sin(Math.PI*t))*(float)Math.pow(1f-t,.30f);
                 // Uneven flame tongues on both edges break the smooth ribbon silhouette.
                 float flareA = Math.max(0f, (float)Math.sin(t*16f+i*2.7f+seconds*.42f));
                 float flareB = Math.max(0f, (float)Math.sin(t*19f+i*3.1f-seconds*.38f));
-                float leftWidth = width*(.94f+.06f*flareA*flareA)
-                        + 3f*flareA*flareA*(float)Math.sin(Math.PI*t);
-                float rightWidth = width*(.94f+.06f*flareB*flareB)
-                        + 3f*flareB*flareB*(float)Math.sin(Math.PI*t);
+                float leftWidth = width*(.98f+.02f*flareA*flareA);
+                float rightWidth = width*(.98f+.02f*flareB*flareB);
                 float flutter=(float)Math.sin(t*12f+seconds*1.5f+i*1.7f)
                         *(float)Math.sin(Math.PI*t)*10f;
                 x-=dy/len*flutter; y+=dx/len*flutter;
@@ -201,7 +231,8 @@ public final class NarutoFireGame extends ApplicationAdapter {
     }
 
     @Override public void dispose() {
-        batch.dispose(); village.dispose(); naruto.dispose(); tailAtlas.dispose(); spark.dispose();
+        batch.dispose(); effects.dispose(); village.dispose(); naruto.dispose();
+        tailAtlas.dispose(); spark.dispose();
         tails.dispose(); fireShader.dispose();
     }
 }

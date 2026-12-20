@@ -12,7 +12,6 @@ import androidx.fragment.app.FragmentActivity;
 public final class NarutoChakraView extends FrameLayout {
     private static final String FRAGMENT_TAG = "naruto-fire-scene";
     private NarutoFireFragment fragment;
-    private NarutoFxOverlay overlay;
     private float focus;
 
     public NarutoChakraView(Context context, AttributeSet attrs) {
@@ -33,12 +32,6 @@ public final class NarutoChakraView extends FrameLayout {
                         .replace(getId(), fragment, FRAGMENT_TAG).commitNow();
             }
         }
-        if (active && overlay == null) {
-            overlay = new NarutoFxOverlay(getContext());
-            addView(overlay, new FrameLayout.LayoutParams(
-                    LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-        }
-        if (overlay != null) overlay.setActive(active);
         if (fragment != null) fragment.setFocus(focus);
     }
 
