@@ -68,6 +68,8 @@ public final class NarutoChakraView extends View {
         canvas.drawBitmap(village, 0f, 0f, imagePaint);
         drawTails(canvas);
         canvas.drawBitmap(character, null, new RectF(0f, 0f, WIDTH, HEIGHT), imagePaint);
+        drawCloakFire(canvas);
+        drawEmbers(canvas);
         drawRasengan(canvas);
         canvas.restore();
         postInvalidateDelayed(33L);
@@ -92,19 +94,19 @@ public final class NarutoChakraView extends View {
             chakraPaint.setStyle(Paint.Style.FILL);
             chakraPaint.setColor(0x428e2b00);
             canvas.drawPath(tailRibbon(startX, startY, c1x, c1y,
-                    c2x, c2y, tipX, tipY, 1.9f), chakraPaint);
+                    c2x, c2y, tipX, tipY, 1.9f, i), chakraPaint);
             chakraPaint.setColor(0xb4f45809);
             canvas.drawPath(tailRibbon(startX, startY, c1x, c1y,
-                    c2x, c2y, tipX, tipY, 1f), chakraPaint);
+                    c2x, c2y, tipX, tipY, 1f, i), chakraPaint);
             chakraPaint.setColor(0xa6ffba48);
             canvas.drawPath(tailRibbon(startX, startY, c1x, c1y,
-                    c2x, c2y, tipX, tipY, .42f), chakraPaint);
+                    c2x, c2y, tipX, tipY, .42f, i), chakraPaint);
         }
     }
 
     private Path tailRibbon(float x0, float y0, float x1, float y1,
-                            float x2, float y2, float x3, float y3, float size) {
-        final int samples = 22;
+                            float x2, float y2, float x3, float y3, float size, int tail) {
+        final int samples = 48;
         float[] leftX = new float[samples + 1], leftY = new float[samples + 1];
         float[] rightX = new float[samples + 1], rightY = new float[samples + 1];
         for (int step = 0; step <= samples; step++) {
@@ -114,11 +116,22 @@ public final class NarutoChakraView extends View {
             float dx = 3f*u*u*(x1-x0) + 6f*u*t*(x2-x1) + 3f*t*t*(x3-x2);
             float dy = 3f*u*u*(y1-y0) + 6f*u*t*(y2-y1) + 3f*t*t*(y3-y2);
             float length = Math.max(1f, (float) Math.hypot(dx, dy));
-            float width = size * (28f + 32f * (float) Math.sin(Math.PI * t))
+            float width = size * (25f + 29f * (float) Math.sin(Math.PI * t))
                     * (float) Math.pow(1f - t, .74f);
-            float nx = -dy / length * width, ny = dx / length * width;
-            leftX[step] = x + nx; leftY[step] = y + ny;
-            rightX[step] = x - nx; rightY[step] = y - ny;
+            // Animated asymmetric tongues break the smooth ribbon silhouette.
+            float flutter = (float) Math.sin(t * 13f + seconds * 2.2f + tail * 1.7f)
+                    * (float) Math.sin(Math.PI * t) * 17f;
+            x += -dy / length * flutter;
+            y += dx / length * flutter;
+            float leftFlame = Math.max(0f, (float) Math.sin(t * 19f - seconds * 2.2f + tail * 2.3f));
+            float rightFlame = Math.max(0f, (float) Math.sin(t * 17f + seconds * 2.0f + tail * 1.4f));
+            float edgeFade = (float) Math.sin(Math.PI * t);
+            float leftWidth = width + size * leftFlame * leftFlame * 12f * edgeFade;
+            float rightWidth = width + size * rightFlame * rightFlame * 11f * edgeFade;
+            leftX[step] = x - dy / length * leftWidth;
+            leftY[step] = y + dx / length * leftWidth;
+            rightX[step] = x + dy / length * rightWidth;
+            rightY[step] = y - dx / length * rightWidth;
         }
         Path ribbon = new Path();
         ribbon.moveTo(leftX[0], leftY[0]);
@@ -126,6 +139,45 @@ public final class NarutoChakraView extends View {
         for (int i = samples; i >= 0; i--) ribbon.lineTo(rightX[i], rightY[i]);
         ribbon.close();
         return ribbon;
+    }
+
+    private void drawCloakFire(Canvas canvas) {
+        // Small tongues trace the cloak edges without covering Naruto's face or markings.
+        final float[] edgeX = {652f, 635f, 666f, 690f, 705f, 715f,
+                920f, 942f, 966f, 993f, 1020f, 1040f};
+        final float[] edgeY = {345f, 410f, 470f, 525f, 600f, 685f,
+                320f, 390f, 475f, 550f, 625f, 705f};
+        for (int i = 0; i < edgeX.length; i++) {
+            float side = i < 6 ? -1f : 1f;
+            float flicker = (float) Math.sin(seconds * (3.4f + i * .13f) + i * 2.1f);
+            float height = 29f + i % 3 * 10f + flicker * 7f;
+            float x = edgeX[i], y = edgeY[i];
+            Path flame = new Path();
+            flame.moveTo(x, y + 22f);
+            flame.cubicTo(x + side * 24f, y - 5f,
+                    x + side * 27f, y - height * .35f,
+                    x + side * (26f + flicker * 7f), y - height);
+            flame.cubicTo(x + side * 14f, y - height * .48f,
+                    x + side * 12f, y + 4f, x, y + 22f);
+            flame.close();
+            chakraPaint.setStyle(Paint.Style.FILL);
+            chakraPaint.setColor(0x9cff6508);
+            canvas.drawPath(flame, chakraPaint);
+        }
+    }
+
+    private void drawEmbers(Canvas canvas) {
+        chakraPaint.setStyle(Paint.Style.FILL);
+        for (int i = 0; i < 22; i++) {
+            float phase = (seconds * (.31f + i % 4 * .04f) + i * .237f) % 1f;
+            float side = i % 2 == 0 ? -1f : 1f;
+            float x = 840f + side * (120f + i % 5 * 30f)
+                    + (float) Math.sin(seconds * 1.2f + i * 2.4f) * 22f;
+            float y = 735f - phase * 450f;
+            float fade = Math.min(1f, Math.min(phase * 5f, (1f - phase) * 5f));
+            chakraPaint.setColor(((int) (fade * 105f) << 24) | 0xffaa33);
+            canvas.drawCircle(x, y, 2f + i % 3 * 1.4f, chakraPaint);
+        }
     }
 
     private void drawRasengan(Canvas canvas) {
