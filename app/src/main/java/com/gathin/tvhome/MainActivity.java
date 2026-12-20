@@ -148,6 +148,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private FrameLayout root;
     private EyeTrackerView eyeTracker;
     private StormLightningView stormBackground;
+    private NarutoChakraView narutoBackground;
     private Runnable pendingStormLaunch;
     private SoundPool crowSoundPool;
     private int crowSoundId;
@@ -534,9 +535,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             prepareCrowSound(DesignCatalog.selected(this));
         eyeTracker = findViewById(R.id.eyeTracker);
         stormBackground = findViewById(R.id.stormBackground);
+        narutoBackground = findViewById(R.id.narutoBackground);
         boolean stormSelected = DesignCatalog.STORM.equals(DesignCatalog.selected(this));
-        eyeTracker.setVisibility(stormSelected ? View.GONE : View.VISIBLE);
+        boolean narutoSelected = DesignCatalog.NARUTO.equals(DesignCatalog.selected(this));
+        eyeTracker.setVisibility(stormSelected || narutoSelected ? View.GONE : View.VISIBLE);
         stormBackground.setVisibility(stormSelected ? View.VISIBLE : View.GONE);
+        narutoBackground.setVisibility(narutoSelected ? View.VISIBLE : View.GONE);
+        narutoBackground.setActive(narutoSelected);
         root.setBackgroundColor(cfg.backgroundColor);
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
@@ -1159,6 +1164,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         stormBackground.setActive(DesignCatalog.STORM.equals(DesignCatalog.selected(this)));
+        narutoBackground.setActive(DesignCatalog.NARUTO.equals(DesignCatalog.selected(this)));
         restartIdleClock();
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
@@ -1365,6 +1371,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         resumed = false;
         inFront = false;
         stormBackground.setActive(false);
+        narutoBackground.setActive(false);
         if (pendingStormLaunch != null) {
             handler.removeCallbacks(pendingStormLaunch);
             pendingStormLaunch = null;
@@ -1455,12 +1462,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (id == R.id.btnInputs) {
                 eyeTracker.trackTopPosition(0);
                 stormBackground.trackTopPosition(0);
+                narutoBackground.trackScreenX(newF.getX() + newF.getWidth() / 2f);
             } else if (id == R.id.btnWifi) {
                 eyeTracker.trackTopPosition(1);
                 stormBackground.trackTopPosition(1);
+                narutoBackground.trackScreenX(newF.getX() + newF.getWidth() / 2f);
             } else if (id == R.id.btnSettings) {
                 eyeTracker.trackTopPosition(2);
                 stormBackground.trackTopPosition(2);
+                narutoBackground.trackScreenX(newF.getX() + newF.getWidth() / 2f);
             }
             else if (id != R.id.card && DesignCatalog.INOSUKE.equals(DesignCatalog.selected(this))) {
                 int[] focusLocation = new int[2];
@@ -1478,6 +1488,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 newF.getLocationOnScreen(focusLocation);
                 stormBackground.getLocationOnScreen(stormLocation);
                 stormBackground.trackScreenX(focusLocation[0] - stormLocation[0]
+                        + newF.getWidth() / 2f);
+            }
+            if (id != R.id.card && narutoBackground != null
+                    && DesignCatalog.NARUTO.equals(DesignCatalog.selected(this))) {
+                int[] focusLocation = new int[2];
+                int[] backgroundLocation = new int[2];
+                newF.getLocationOnScreen(focusLocation);
+                narutoBackground.getLocationOnScreen(backgroundLocation);
+                narutoBackground.trackScreenX(focusLocation[0] - backgroundLocation[0]
                         + newF.getWidth() / 2f);
             }
         }
@@ -1935,6 +1954,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         lastFocusedKey = adapter.keyAt(position);
         if (eyeTracker != null) eyeTracker.trackDockPosition(position, COLUMNS);
         if (stormBackground != null) stormBackground.trackDockPosition(position, COLUMNS);
+        if (narutoBackground != null) narutoBackground.trackDockPosition(position, COLUMNS);
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
         // would be sized to 2*pad. Run again once the tile is laid out.
         if (card.getWidth() == 0) {
@@ -3935,6 +3955,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (stream != 0) handler.postDelayed(() -> {
                     if (crowSoundPool != null) crowSoundPool.stop(stream);
                 }, DesignCatalog.STORM.equals(design.id) ? 3250L
+                        : DesignCatalog.NARUTO.equals(design.id) ? 2200L
                         : DesignCatalog.INOSUKE.equals(design.id) ? 1950L
                         : (localActivationVoice ? 3000L : 340L));
             }
@@ -3961,6 +3982,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             slashes.play(() -> {
                 root.removeView(slashes);
+                crowTransitionActive = false;
+                if (!isFinishing() && !isDestroyed()) launch.run();
+            });
+            return;
+        }
+        if (DesignCatalog.NARUTO.equals(design.id)) {
+            crowTransitionActive = true;
+            View focused = getCurrentFocus();
+            float targetX = root.getWidth() * .5f;
+            float targetY = root.getHeight() * .78f;
+            if (focused != null) {
+                int[] target = new int[2];
+                int[] origin = new int[2];
+                focused.getLocationOnScreen(target);
+                root.getLocationOnScreen(origin);
+                targetX = target[0] - origin[0] + focused.getWidth() / 2f;
+                targetY = target[1] - origin[1] + focused.getHeight() / 2f;
+            }
+            NarutoRasenganTransitionView rasengan =
+                    new NarutoRasenganTransitionView(this, targetX, targetY);
+            root.addView(rasengan, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            rasengan.play(() -> {
+                root.removeView(rasengan);
                 crowTransitionActive = false;
                 if (!isFinishing() && !isDestroyed()) launch.run();
             });

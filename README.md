@@ -2,7 +2,7 @@
 
 Living TV Home is an Android TV launcher built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv) **launcher 3.7**. CleanYourTV and its contributors provide the launcher, app navigation, settings, and device compatibility. This independent project adds bundled background designs and optional motion effects. It does not claim the CleanYourTV work as its own.
 
-The screenshot shows the first included design, **Itachi Sharingan**: a rainy ninja with animated eyes. A full-screen gallery previews each bundled design before selection. The gallery also includes **Itachi Mangekyou**, **Inosuke Hashibira**, and **Assassin’s Creed Storm**. Users choose among designs shipped with the app; the app does not import images from the user's gallery.
+The screenshot shows the first included design, **Itachi Sharingan**: a rainy ninja with animated eyes. A full-screen gallery previews each bundled design before selection. The gallery also includes **Itachi Mangekyou**, **Inosuke Hashibira**, **Assassin’s Creed Storm**, and **Naruto · Kurama Chakra**. Users choose among designs shipped with the app; the app does not import images from the user's gallery.
 
 ![Example ninja design on a Sony Android TV](docs/preview.png)
 
@@ -12,11 +12,13 @@ The screenshot shows the first included design, **Itachi Sharingan**: a rainy ni
 
 ## Use on the TV
 
-Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview the two Itachi designs, Inosuke, Storm, or **No design**, then press OK. Each design keeps its own motion: Itachi's eyes track focus; Inosuke's separate head layer turns and a blue aura follows focus; Storm's rain leans toward the selected item. Opening an app shows the selected design's transition. Motion and sound can be switched off in Launcher settings.
+Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview the two Itachi designs, Inosuke, Storm, Naruto, or **No design**, then press OK. Each design keeps its own motion: Itachi's eyes track focus; Inosuke's separate head layer turns and blue mist follows focus; Storm's rain leans toward the selected item; Naruto's chakra tails sway toward it while a Rasengan forms in his hand. Opening an app shows the selected design's transition. Motion and sound can be switched off in Launcher settings.
 
 With either ninja design, a short crow flight and crow call play when you open an app. **Launcher settings**, directly below the design card, has separate switches for the crow motion and sound. The sound is a public-domain [American Crow recording by G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); no anime voice recording is included.
 
 A personal build can place an optional `ninja_activation_local.m4a` in `app/src/main/res/raw/` to replace the crow sound. That file is ignored by Git and is never part of the public source.
+
+Naruto's scene is composed from separate village and character images with tails and Rasengan motion drawn in Java. On OK, the Rasengan flies toward the selected app. A personal build can add `naruto_rasengan_local.mp3` to `app/src/main/res/raw/` for the sound; this file is Git-ignored and not included in the public source.
 
 To add a design to the source, place its image in `app/src/main/res/drawable-nodpi/`, add its title to `strings.xml`, and register it in `DesignCatalog.java`. Mark `ninjaEyes` as `false` unless the artwork uses the same eye coordinates; create a dedicated motion effect for a different face.
 

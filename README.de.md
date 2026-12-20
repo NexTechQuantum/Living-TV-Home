@@ -2,7 +2,7 @@
 
 Living TV Home ist ein Android-TV-Launcher auf Basis von [CleanYourTV](https://github.com/Gathin23/cleanyourtv), **Launcher-Version 3.7**. CleanYourTV und seine Mitwirkenden liefern den Launcher, die App-Navigation, Einstellungen und die Gerätekompatibilität. Dieses unabhängige Projekt ergänzt mitgelieferte Hintergrunddesigns und optionale Bewegungseffekte. Die Arbeit von CleanYourTV wird ausdrücklich als Grundlage genannt.
 
-Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja im Regen mit animierten Augen. Die bildschirmfüllende Galerie enthält außerdem **Itachi Mangekyou**, **Inosuke Hashibira** und **Assassin’s Creed Storm**. Nutzer wählen aus den Designs der App; Bilder aus der eigenen Galerie werden nicht importiert.
+Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja im Regen mit animierten Augen. Die bildschirmfüllende Galerie enthält außerdem **Itachi Mangekyou**, **Inosuke Hashibira**, **Assassin’s Creed Storm** und **Naruto · Kurama Chakra**. Nutzer wählen aus den Designs der App; Bilder aus der eigenen Galerie werden nicht importiert.
 
 ![Ninja-Beispiel auf einem Sony Android TV](docs/preview.png)
 
@@ -12,11 +12,13 @@ Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja
 
 ## Bedienung am Fernseher
 
-Öffne **Living TV Home → Launcher settings → Background design**. Wähle mit Links und Rechts zwischen den beiden Itachi-Designs, Inosuke, Storm und **Kein Design** und drücke OK. Jedes Design hat eigene Bewegungen: Itachis Augen folgen der Auswahl; Inosukes getrennte Kopfebene dreht sich und ein blauer Schein folgt dem Fokus; bei Storm neigt sich der Regen zur ausgewählten App. Beim Öffnen einer App erscheint der jeweilige Übergang. Bewegung und Ton lassen sich in den Launcher-Einstellungen ausschalten.
+Öffne **Living TV Home → Launcher settings → Background design**. Wähle mit Links und Rechts zwischen den beiden Itachi-Designs, Inosuke, Storm, Naruto und **Kein Design** und drücke OK. Jedes Design hat eigene Bewegungen: Itachis Augen folgen der Auswahl; Inosukes getrennte Kopfebene dreht sich und blauer Nebel folgt dem Fokus; bei Storm neigt sich der Regen zur ausgewählten App; Narutos Chakra-Schweife schwingen in ihre Richtung, während sich ein Rasengan in seiner Hand formt. Beim Öffnen einer App erscheint der jeweilige Übergang. Bewegung und Ton lassen sich in den Launcher-Einstellungen ausschalten.
 
 Beim Öffnen einer App mit einem der Ninja-Designs erscheinen kurz Krähen und ein Krähenruf ertönt. Bewegung und Ton lassen sich in den Launcher-Einstellungen direkt unter der Designkarte getrennt ausschalten. Der Ton stammt aus einer gemeinfreien [Aufnahme einer Amerikanerkrähe von G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); eine Stimme aus dem Anime ist nicht enthalten.
 
 Für einen privaten Build kann optional eine Datei `ninja_activation_local.m4a` unter `app/src/main/res/raw/` liegen. Sie ersetzt den Krähenruf, wird von Git ignoriert und gehört nicht zum öffentlichen Quellcode.
+
+Narutos Szene besteht aus getrennten Bildern für Dorf und Figur; Schweife und Rasengan werden in Java animiert. Nach OK fliegt der Rasengan zur ausgewählten App. Für den Ton kann ein privater Build `naruto_rasengan_local.mp3` unter `app/src/main/res/raw/` enthalten. Diese Datei wird von Git ignoriert und gehört nicht zum öffentlichen Quellcode.
 
 Für ein neues Design im Quellcode: Bild unter `app/src/main/res/drawable-nodpi/` ablegen, Titel in `strings.xml` ergänzen und das Design in `DesignCatalog.java` registrieren. `ninjaEyes` bleibt `false`, solange die Augen nicht dieselben Koordinaten haben. Für ein anderes Gesicht braucht es einen eigenen Bewegungseffekt.
 

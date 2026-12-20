@@ -17,6 +17,12 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
+    <com.gathin.tvhome.NarutoChakraView
+        android:id="@+id/narutoBackground"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <com.gathin.tvhome.SkyView
         android:id="@+id/sky"
         android:layout_width="match_parent"
