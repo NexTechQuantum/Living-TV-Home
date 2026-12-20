@@ -51,7 +51,7 @@ public final class NarutoFireGame extends ApplicationAdapter {
         for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
             float radius = (float) Math.hypot(x - 15.5f, y - 15.5f) / 15.5f;
             float alpha = Math.max(0f, 1f - radius);
-            sparkPixels.setColor(1f, .82f, .25f, alpha * alpha);
+            sparkPixels.setColor(1f, 1f, 1f, alpha * alpha);
             sparkPixels.drawPixel(x, y);
         }
         spark = new Texture(sparkPixels);
@@ -156,28 +156,51 @@ public final class NarutoFireGame extends ApplicationAdapter {
     private void drawRasenganAndCloak() {
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        batch.begin();
+        final float cx = 523f, cy = 325f;
+        float breathe = .5f + .5f * (float) Math.sin(seconds * 3.1f);
+        batch.setColor(.08f, .45f, 1f, .26f + breathe * .08f);
+        batch.draw(spark, cx - 111f, cy - 111f, 222f, 222f);
+        batch.setColor(.22f, .76f, 1f, .55f);
+        batch.draw(spark, cx - 73f, cy - 73f, 146f, 146f);
+        batch.setColor(.72f, .96f, 1f, .68f);
+        batch.draw(spark, cx - 39f, cy - 39f, 78f, 78f);
+        // Warm chakra leaks around the silhouette without covering the painted face.
+        final float[] auraX = {647f, 629f, 636f, 656f, 689f, 716f, 759f, 808f,
+                906f, 944f, 971f, 994f, 1017f, 1031f};
+        final float[] auraY = {343f, 391f, 444f, 512f, 574f, 649f, 733f, 813f,
+                768f, 685f, 601f, 523f, 444f, 376f};
+        for (int i = 0; i < auraX.length; i++) {
+            float pulse = (float) Math.sin(seconds * (2.1f + i * .07f) + i * 1.8f);
+            float size = 72f + pulse * 12f;
+            batch.setColor(1f, .32f + .08f * pulse, .025f, .27f + .08f * pulse);
+            batch.draw(spark, auraX[i] - size / 2f, auraY[i] - size / 2f, size, size);
+        }
+        batch.end();
+        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         effects.setProjectionMatrix(camera.combined);
         effects.begin(ShapeRenderer.ShapeType.Filled);
-        final float cx = 523f, cy = 325f;
-        for (int ring = 0; ring < 5; ring++) {
-            float radius = 46f + ring * 9f + 4f * (float) Math.sin(seconds * 3.2f);
-            float start = seconds * (1.3f + ring * .21f) + ring * 1.26f;
-            effects.setColor(.42f + ring * .08f, .83f, 1f, .22f);
-            for (int segment = 0; segment < 24; segment++) {
-                float a = start + segment * .081f;
-                float b = a + .081f;
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        for (int ring = 0; ring < 6; ring++) {
+            float radius = 39f + ring * 10f + 3f * (float) Math.sin(seconds * 3.2f + ring);
+            float start = seconds * (ring % 2 == 0 ? 2.3f : -2.7f) + ring * 1.04f;
+            effects.setColor(.28f + ring * .07f, .72f + ring * .04f, 1f, .40f);
+            for (int segment = 0; segment < 29; segment++) {
+                float a = start + segment * .068f;
+                float b = a + .068f;
                 effects.rectLine(cx + radius * (float) Math.cos(a),
-                        cy + radius * .7f * (float) Math.sin(a),
+                        cy + radius * .82f * (float) Math.sin(a),
                         cx + radius * (float) Math.cos(b),
-                        cy + radius * .7f * (float) Math.sin(b),
-                        ring % 2 == 0 ? 2.5f : 3.5f);
+                        cy + radius * .82f * (float) Math.sin(b),
+                        ring % 2 == 0 ? 3f : 4f);
             }
         }
         final float[] edgeX = {652f, 635f, 666f, 690f, 705f, 715f,
                 920f, 942f, 966f, 993f, 1020f, 1040f};
         final float[] edgeY = {345f, 410f, 470f, 525f, 600f, 685f,
                 320f, 390f, 475f, 550f, 625f, 705f};
-        effects.setColor(1f, .33f, .03f, .26f);
+        effects.setColor(1f, .34f, .03f, .35f);
         for (int i = 0; i < edgeX.length; i++) {
             float side = i < 6 ? -1f : 1f;
             float flicker = (float) Math.sin(seconds * (3.4f + i * .13f) + i * 2.1f);

@@ -3933,11 +3933,13 @@ public class MainActivity extends FragmentActivity implements AppAdapter.TileLis
         loadedSoundDesign = designId;
         crowSoundPool = new SoundPool.Builder().setMaxStreams(1)
                 .setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 .build();
-        crowSoundPool.setOnLoadCompleteListener((pool, sampleId, status) ->
-                crowSoundLoaded = status == 0 && sampleId == crowSoundId);
+        crowSoundPool.setOnLoadCompleteListener((pool, sampleId, status) -> {
+            crowSoundLoaded = status == 0;
+            android.util.Log.i("ThemeSound", "loaded=" + crowSoundLoaded + " status=" + status);
+        });
         DesignCatalog.Design design = DesignCatalog.find(designId);
         String resourceName = design == null ? "" : design.activationSound;
         int localSound = getResources().getIdentifier(resourceName, "raw", getPackageName());
@@ -3945,6 +3947,8 @@ public class MainActivity extends FragmentActivity implements AppAdapter.TileLis
         int fallbackSound = design != null && design.ninjaEyes ? R.raw.crow_call : 0;
         int soundResource = localActivationVoice ? localSound : fallbackSound;
         if (soundResource != 0) crowSoundId = crowSoundPool.load(this, soundResource, 1);
+        android.util.Log.i("ThemeSound", "design=" + designId + " resource=" + soundResource
+                + " sample=" + crowSoundId);
     }
 
     @Override public void onBeforeAppLaunch(Runnable launch) {
@@ -3958,6 +3962,7 @@ public class MainActivity extends FragmentActivity implements AppAdapter.TileLis
             if (crowSoundLoaded) {
                 float volume = localActivationVoice ? 0.55f : 0.32f;
                 int stream = crowSoundPool.play(crowSoundId, volume, volume, 1, 0, 1f);
+                android.util.Log.i("ThemeSound", "play stream=" + stream + " design=" + designId);
                 if (stream != 0) handler.postDelayed(() -> {
                     if (crowSoundPool != null) crowSoundPool.stop(stream);
                 }, DesignCatalog.STORM.equals(design.id) ? 3250L

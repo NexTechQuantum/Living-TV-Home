@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- app_banners names drawables at run time, which resource shrinking cannot see: keep every banner_*.
-     Strict: that is the launcher's only getIdentifier, and safe mode also keeps every resource whose name
-     matches a string literal anywhere in the code (AndroidX translations among them). -->
+<!-- Banners and optional theme sounds are resolved by name at runtime. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/banner_*"
+    tools:keep="@drawable/banner_*,@raw/*_local"
     tools:shrinkMode="strict" />
