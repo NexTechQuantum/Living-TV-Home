@@ -2,6 +2,7 @@ package com.gathin.tvhome;
 
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
@@ -76,6 +77,7 @@ import androidx.annotation.NonNull;
 import androidx.dynamicanimation.animation.FloatPropertyCompat;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
+import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -96,7 +98,10 @@ import java.util.Set;
 /**
  * tvOS style home: black, a pinned dock row, an app grid, and one glass highlight that springs between tiles.
  */
-public class MainActivity extends Activity implements AppAdapter.TileListener {
+@SuppressLint("RestrictedApi") // Delegating key events to FragmentActivity is required by its Activity contract.
+public class MainActivity extends FragmentActivity implements AppAdapter.TileListener,
+        com.badlogic.gdx.backends.android.AndroidFragmentApplication.Callbacks {
+    @Override public void exit() { /* Home remains open; this backdrop does not exit it. */ }
     @Override
     protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(LauncherLocale.wrap(base));   // locale
@@ -1910,6 +1915,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     @Override
     @SuppressWarnings("deprecation")
+    @SuppressLint("MissingSuperCall") // Back intentionally leaves the Home activity open.
     public void onBackPressed() {
         // Home screen: Back goes nowhere, unless back_opens_clock is on.
         if (backOpensClock) startActivity(new Intent(this, ClockActivity.class));

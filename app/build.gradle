@@ -5,6 +5,7 @@ plugins {
 android {
     namespace 'com.gathin.tvhome'
     compileSdk 34
+    sourceSets.main.jniLibs.srcDirs += ["$buildDir/gdx-natives"]
 
     defaultConfig {
         // Opt-in identity for firmware with a package-name HOME allowlist.
@@ -13,8 +14,8 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('dev.nextechquantum.ninjatvhome')
         minSdk 26
         targetSdk 34
-        versionCode 32
-        versionName '3.11.2'
+        versionCode 33
+        versionName '3.12.0'
         // BOOT_LISTING=1 (build-and-install): builds BootListing enabled, for Hisense's Launch Management (#3304).
         manifestPlaceholders = [
             bootListing: providers.gradleProperty('bootListing').getOrElse('false'),
@@ -51,9 +52,41 @@ android {
     }
 }
 
+configurations {
+    gdxArmv7
+    gdxArm64
+    gdxX86
+    gdxX64
+}
+
+['armeabi-v7a': 'gdxArmv7', 'arm64-v8a': 'gdxArm64',
+ 'x86': 'gdxX86', 'x86_64': 'gdxX64'].each { abi, configurationName ->
+    def taskName = 'copyGdx' + abi.replace('-', '_')
+    tasks.register(taskName, Copy) {
+        from { configurations.getByName(configurationName).collect { zipTree(it) } }
+        into "$buildDir/gdx-natives/$abi"
+        include '*.so'
+    }
+    tasks.named('preBuild').configure { dependsOn taskName }
+}
+
 dependencies {
+    constraints {
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22')
+        implementation('org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22')
+    }
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    implementation 'androidx.fragment:fragment:1.7.1'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.badlogicgames.gdx:gdx:1.14.2'
+    implementation('com.badlogicgames.gdx:gdx-backend-android:1.14.2') {
+        exclude group: 'androidx.core', module: 'core'
+    }
+    gdxArmv7 'com.badlogicgames.gdx:gdx-platform:1.14.2:natives-armeabi-v7a'
+    gdxArm64 'com.badlogicgames.gdx:gdx-platform:1.14.2:natives-arm64-v8a'
+    gdxX86 'com.badlogicgames.gdx:gdx-platform:1.14.2:natives-x86'
+    gdxX64 'com.badlogicgames.gdx:gdx-platform:1.14.2:natives-x86_64'
     // Test only (never in the APK): plain JVM tests for the module card validators, src/test.
     testImplementation 'junit:junit:4.13.2'
 }
