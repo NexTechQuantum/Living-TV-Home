@@ -48,6 +48,7 @@ public final class DesignPickerActivity extends Activity {
         card.setId(View.generateViewId());
         ImageView preview = card.findViewById(R.id.designImage);
         EyeTrackerView motionPreview = null;
+        NarutoChakraView narutoPreview = null;
         if (DesignCatalog.hasNinjaEyes(id)) {
             preview.setVisibility(View.GONE);
             motionPreview = new EyeTrackerView(this, null);
@@ -55,6 +56,13 @@ public final class DesignPickerActivity extends Activity {
             ((FrameLayout) preview.getParent()).addView(motionPreview, 0,
                     new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (DesignCatalog.NARUTO.equals(id)) {
+            preview.setVisibility(View.GONE);
+            narutoPreview = new NarutoChakraView(this, null);
+            ((FrameLayout) preview.getParent()).addView(narutoPreview, 0,
+                    new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT));
+            narutoPreview.setActive(true);
         } else if (image != 0) preview.setImageResource(image);
         ((TextView) card.findViewById(R.id.designTitle)).setText(title);
         ((TextView) card.findViewById(R.id.designDescription)).setText(description);

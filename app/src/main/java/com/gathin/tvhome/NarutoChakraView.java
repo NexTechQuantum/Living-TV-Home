@@ -77,12 +77,15 @@ public final class NarutoChakraView extends View {
 
     private void drawTails(Canvas canvas) {
         // Filled, curved ribbons taper to a point; focus bends their tips gently.
-        final float[] endX = {42f, 245f, 470f, 545f, 1120f, 1410f, 1610f};
-        final float[] endY = {320f, 155f, 55f, 400f, 85f, 205f, 440f};
+        // Five tails on the left and four on the right, with distinct tips.
+        final float[] endX = {35f, 165f, 315f, 470f, 330f,
+                1115f, 1320f, 1510f, 1655f};
+        final float[] endY = {430f, 270f, 140f, 40f, 610f,
+                55f, 165f, 330f, 520f};
         for (int i = 0; i < endX.length; i++) {
-            boolean left = i < 4;
+            boolean left = i < 5;
             float startX = left ? 765f : 920f;
-            float startY = 585f + (i % 3) * 25f;
+            float startY = 555f + (left ? i : i - 5) * 29f;
             float wave = (float) Math.sin(seconds * (1.2f + i * .09f) + i * 1.7f);
             float tipX = endX[i] + tailLean * 105f + wave * 30f;
             float tipY = endY[i] + (float) Math.sin(seconds * .8f + i) * 22f;
