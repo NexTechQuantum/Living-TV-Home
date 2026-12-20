@@ -19,6 +19,8 @@ import android.view.animation.DecelerateInterpolator;
 /** Private fork effect: the Mangekyo patterns turn inside the wallpaper's original irises. */
 public final class EyeTrackerView extends View {
     private Bitmap wallpaper;
+    private Bitmap inosukePlate;
+    private Bitmap inosukeHeadLayer;
     private int loadedImage;
     private String previewDesign;
     private final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -130,9 +132,15 @@ public final class EyeTrackerView extends View {
         canvas.translate((getWidth() - sourceW * scale) / 2f,
                 (getHeight() - sourceH * scale) / 2f);
         canvas.scale(scale, scale);
-        canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         if (DesignCatalog.INOSUKE.equals(design.id)) {
+            if (inosukePlate == null) {
+                inosukePlate = BitmapFactory.decodeResource(getResources(), R.drawable.inosuke_clean_plate);
+                inosukeHeadLayer = BitmapFactory.decodeResource(getResources(), R.drawable.inosuke_head_alpha);
+            }
+            canvas.drawBitmap(inosukePlate, 0f, 0f, bitmapPaint);
             drawInosukeMotion(canvas);
+        } else {
+            canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
         }
         if (design.ninjaEyes) {
             if (DesignCatalog.NINJA_CLASSIC.equals(design.id)) {
@@ -148,22 +156,13 @@ public final class EyeTrackerView extends View {
     }
 
     private void drawInosukeMotion(Canvas canvas) {
-        // The middle of the mask follows focus and stays there. A soft edge keeps the
-        // still arms, swords and forest from exposing a rectangular moving patch.
-        int layer = canvas.saveLayer(535f, 0f, 1200f, 620f, null);
+        // Rotate the transparent head layer over the clean plate.
+        int layer = canvas.saveLayer(440f, 0f, 1270f, 690f, null);
         canvas.save();
-        canvas.translate(gazeX * 14f, gazeY * 14f);
-        canvas.rotate(-gazeX * 3.1f, 865f, 265f);
-        canvas.drawBitmap(wallpaper, 0f, 0f, bitmapPaint);
+        canvas.translate(gazeX * 15f, (gazeY - 0.35f) * 13f);
+        canvas.rotate(-gazeX * 4f, 865f, 265f);
+        canvas.drawBitmap(inosukeHeadLayer, 0f, 0f, bitmapPaint);
         canvas.restore();
-        sensingPaint.setStyle(Paint.Style.FILL);
-        sensingPaint.setShader(new RadialGradient(865f, 265f, 315f,
-                new int[]{0xffffffff, 0xffffffff, 0x00ffffff},
-                new float[]{0f, 0.66f, 1f}, Shader.TileMode.CLAMP));
-        sensingPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-        canvas.drawRect(535f, 0f, 1200f, 620f, sensingPaint);
-        sensingPaint.setXfermode(null);
-        sensingPaint.setShader(null);
         canvas.restoreToCount(layer);
 
         // A persistent mist halo leans toward the focused item. Soft translucent
@@ -196,6 +195,7 @@ public final class EyeTrackerView extends View {
         }
         sensingPaint.setShader(null);
     }
+
 
     /** Restore exactly the foreground strand selected in the owner's PSD. */
     private void drawRightHair(Canvas canvas) {

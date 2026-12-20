@@ -2,7 +2,7 @@
 
 Living TV Home ist ein Android-TV-Launcher auf Basis von [CleanYourTV](https://github.com/Gathin23/cleanyourtv), **Launcher-Version 3.7**. CleanYourTV und seine Mitwirkenden liefern den Launcher, die App-Navigation, Einstellungen und die Gerätekompatibilität. Dieses unabhängige Projekt ergänzt mitgelieferte Hintergrunddesigns und optionale Bewegungseffekte. Die Arbeit von CleanYourTV wird ausdrücklich als Grundlage genannt.
 
-Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja im Regen mit animierten Augen. Eine bildschirmfüllende Galerie zeigt jedes Design vor der Auswahl. Spätere Versionen können weitere von uns gestaltete Bilder enthalten, etwa einen Terminator. Nutzer wählen aus den Designs der App; Bilder aus der eigenen Galerie werden nicht importiert.
+Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja im Regen mit animierten Augen. Die bildschirmfüllende Galerie enthält außerdem **Itachi Mangekyou**, **Inosuke Hashibira** und **Assassin’s Creed Storm**. Nutzer wählen aus den Designs der App; Bilder aus der eigenen Galerie werden nicht importiert.
 
 ![Ninja-Beispiel auf einem Sony Android TV](docs/preview.png)
 
@@ -12,7 +12,7 @@ Das Bild zeigt das erste mitgelieferte Design, **Itachi Sharingan**: einen Ninja
 
 ## Bedienung am Fernseher
 
-Öffne **Living TV Home → Launcher settings → Background design**. Sieh dir **Itachi Sharingan** (die ursprünglichen Augen), **Itachi Mangekyou** (größere, geneigte Augen, die der Auswahl folgen und sich drehen) oder **Kein Design** mit Links und Rechts auf der Fernbedienung an und drücke OK. Weitere Designs erscheinen dort, sobald sie mit einem App-Update ausgeliefert werden. Die Ninja-Effekte gehören nur zu den beiden Ninja-Designs; andere Designs können eigene Effekte erhalten.
+Öffne **Living TV Home → Launcher settings → Background design**. Wähle mit Links und Rechts zwischen den beiden Itachi-Designs, Inosuke, Storm und **Kein Design** und drücke OK. Jedes Design hat eigene Bewegungen: Itachis Augen folgen der Auswahl; Inosukes getrennte Kopfebene dreht sich und ein blauer Schein folgt dem Fokus; bei Storm neigt sich der Regen zur ausgewählten App. Beim Öffnen einer App erscheint der jeweilige Übergang. Bewegung und Ton lassen sich in den Launcher-Einstellungen ausschalten.
 
 Beim Öffnen einer App mit einem der Ninja-Designs erscheinen kurz Krähen und ein Krähenruf ertönt. Bewegung und Ton lassen sich in den Launcher-Einstellungen direkt unter der Designkarte getrennt ausschalten. Der Ton stammt aus einer gemeinfreien [Aufnahme einer Amerikanerkrähe von G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); eine Stimme aus dem Anime ist nicht enthalten.
 
@@ -52,3 +52,5 @@ Die Paket-ID `dev.nextechquantum.ninjatvhome` bleibt wegen der Update-Kompatibil
 ## Herkunft und Lizenz
 
 **Launcher-Grundlage:** [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) und seine Mitwirkenden, unter der [MIT-Lizenz](LICENSE). Die mitgelieferten Designs und Augenbewegung sind unsere Ergänzungen. Dieses Projekt ist nicht mit CleanYourTV, Sony oder den gezeigten Streamingdiensten verbunden.
+
+**Storm-Bilder und Wettereffekt mit mehreren Ebenen:** adaptiert von [xxxpanixxx84-pixel/Android-TV-Launcher](https://github.com/xxxpanixxx84-pixel/Android-TV-Launcher), Commit `a140750`, mit Namensnennung des Urhebers. Dieses Projekt ergänzt zur Auswahl geneigten Regen und den Blitz beim Öffnen einer App. Optionale Tondateien des privaten Fernsehers sind nicht Teil dieses öffentlichen Repositories.

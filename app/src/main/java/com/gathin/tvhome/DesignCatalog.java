@@ -8,6 +8,7 @@ final class DesignCatalog {
     static final String NINJA = "ninja";
     static final String NINJA_CLASSIC = "ninja_classic";
     static final String INOSUKE = "inosuke";
+    static final String STORM = "storm";
     static final String NONE = "none";
 
     private DesignCatalog() { }
@@ -39,6 +40,8 @@ final class DesignCatalog {
                     R.drawable.ninja_wallpaper, true, "ninja_activation_local"),
             new Design(INOSUKE, R.string.design_inosuke, R.string.design_inosuke_description,
                     R.drawable.inosuke_wallpaper, false, "inosuke_activation_local"),
+            new Design(STORM, R.string.design_storm, R.string.design_storm_description,
+                    R.drawable.storm_city_wallpaper, false, "storm_activation_local"),
             // Future example: new Design("terminator", R.string.design_terminator,
             //         R.string.design_terminator_description,
             //         R.drawable.terminator_wallpaper, false, "terminator_activation_local"),

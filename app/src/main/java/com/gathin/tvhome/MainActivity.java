@@ -147,6 +147,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private RecyclerView grid;
     private FrameLayout root;
     private EyeTrackerView eyeTracker;
+    private StormLightningView stormBackground;
+    private Runnable pendingStormLaunch;
     private SoundPool crowSoundPool;
     private int crowSoundId;
     private boolean crowSoundLoaded;
@@ -531,6 +533,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (DesignCatalog.find(DesignCatalog.selected(this)) != null)
             prepareCrowSound(DesignCatalog.selected(this));
         eyeTracker = findViewById(R.id.eyeTracker);
+        stormBackground = findViewById(R.id.stormBackground);
+        boolean stormSelected = DesignCatalog.STORM.equals(DesignCatalog.selected(this));
+        eyeTracker.setVisibility(stormSelected ? View.GONE : View.VISIBLE);
+        stormBackground.setVisibility(stormSelected ? View.VISIBLE : View.GONE);
         root.setBackgroundColor(cfg.backgroundColor);
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
@@ -1152,6 +1158,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             recreate();
             return;
         }
+        stormBackground.setActive(DesignCatalog.STORM.equals(DesignCatalog.selected(this)));
         restartIdleClock();
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
@@ -1357,6 +1364,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onPause();
         resumed = false;
         inFront = false;
+        stormBackground.setActive(false);
+        if (pendingStormLaunch != null) {
+            handler.removeCallbacks(pendingStormLaunch);
+            pendingStormLaunch = null;
+            crowTransitionActive = false;
+        }
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
         // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
         RemoteKeys.release(this);
@@ -1439,9 +1452,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!onTile) hideGlass();
         if (eyeTracker != null && newF != null) {
             int id = newF.getId();
-            if (id == R.id.btnInputs) eyeTracker.trackTopPosition(0);
-            else if (id == R.id.btnWifi) eyeTracker.trackTopPosition(1);
-            else if (id == R.id.btnSettings) eyeTracker.trackTopPosition(2);
+            if (id == R.id.btnInputs) {
+                eyeTracker.trackTopPosition(0);
+                stormBackground.trackTopPosition(0);
+            } else if (id == R.id.btnWifi) {
+                eyeTracker.trackTopPosition(1);
+                stormBackground.trackTopPosition(1);
+            } else if (id == R.id.btnSettings) {
+                eyeTracker.trackTopPosition(2);
+                stormBackground.trackTopPosition(2);
+            }
             else if (id != R.id.card && DesignCatalog.INOSUKE.equals(DesignCatalog.selected(this))) {
                 int[] focusLocation = new int[2];
                 int[] wallpaperLocation = new int[2];
@@ -1450,6 +1470,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 eyeTracker.trackScreenPoint(focusLocation[0] - wallpaperLocation[0]
                                 + newF.getWidth() / 2f,
                         focusLocation[1] - wallpaperLocation[1] + newF.getHeight() / 2f);
+            }
+            if (id != R.id.card && stormBackground != null
+                    && DesignCatalog.STORM.equals(DesignCatalog.selected(this))) {
+                int[] focusLocation = new int[2];
+                int[] stormLocation = new int[2];
+                newF.getLocationOnScreen(focusLocation);
+                stormBackground.getLocationOnScreen(stormLocation);
+                stormBackground.trackScreenX(focusLocation[0] - stormLocation[0]
+                        + newF.getWidth() / 2f);
             }
         }
     };
@@ -1905,6 +1934,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         lastFocused = position;
         lastFocusedKey = adapter.keyAt(position);
         if (eyeTracker != null) eyeTracker.trackDockPosition(position, COLUMNS);
+        if (stormBackground != null) stormBackground.trackDockPosition(position, COLUMNS);
         // Focus restored before the first layout (cold start): the tile has no size yet, and the glass
         // would be sized to 2*pad. Run again once the tile is laid out.
         if (card.getWidth() == 0) {
@@ -3904,12 +3934,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 int stream = crowSoundPool.play(crowSoundId, volume, volume, 1, 0, 1f);
                 if (stream != 0) handler.postDelayed(() -> {
                     if (crowSoundPool != null) crowSoundPool.stop(stream);
-                }, DesignCatalog.INOSUKE.equals(design.id) ? 1950L
+                }, DesignCatalog.STORM.equals(design.id) ? 3250L
+                        : DesignCatalog.INOSUKE.equals(design.id) ? 1950L
                         : (localActivationVoice ? 3000L : 340L));
             }
         }
         if (!options.getBoolean(CrowFlightView.MOTION_KEY, true) || reducedMotion) {
             launch.run();
+            return;
+        }
+        if (DesignCatalog.STORM.equals(design.id)) {
+            crowTransitionActive = true;
+            stormBackground.triggerLightning();
+            pendingStormLaunch = () -> {
+                pendingStormLaunch = null;
+                crowTransitionActive = false;
+                if (!isFinishing() && !isDestroyed() && resumed) launch.run();
+            };
+            handler.postDelayed(pendingStormLaunch, 850L);
             return;
         }
         if (DesignCatalog.INOSUKE.equals(design.id)) {

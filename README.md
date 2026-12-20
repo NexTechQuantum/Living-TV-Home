@@ -2,7 +2,7 @@
 
 Living TV Home is an Android TV launcher built on [CleanYourTV](https://github.com/Gathin23/cleanyourtv) **launcher 3.7**. CleanYourTV and its contributors provide the launcher, app navigation, settings, and device compatibility. This independent project adds bundled background designs and optional motion effects. It does not claim the CleanYourTV work as its own.
 
-The screenshot shows the first included design, **Itachi Sharingan**: a rainy ninja with animated eyes. A full-screen gallery previews each bundled design before selection. More artwork can be added in future versions, such as a Terminator design. Users choose among designs shipped with the app; the app does not import images from the user's gallery.
+The screenshot shows the first included design, **Itachi Sharingan**: a rainy ninja with animated eyes. A full-screen gallery previews each bundled design before selection. The gallery also includes **Itachi Mangekyou**, **Inosuke Hashibira**, and **Assassin’s Creed Storm**. Users choose among designs shipped with the app; the app does not import images from the user's gallery.
 
 ![Example ninja design on a Sony Android TV](docs/preview.png)
 
@@ -12,7 +12,7 @@ The screenshot shows the first included design, **Itachi Sharingan**: a rainy ni
 
 ## Use on the TV
 
-Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview **Itachi Sharingan** (the original eyes), **Itachi Mangekyou** (larger, angled eyes that track and turn), or **No design**, then press OK. New designs will appear in the gallery when we bundle them in an app update. The ninja effects work only with the two ninja designs; other designs can have their own effects.
+Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview the two Itachi designs, Inosuke, Storm, or **No design**, then press OK. Each design keeps its own motion: Itachi's eyes track focus; Inosuke's separate head layer turns and a blue aura follows focus; Storm's rain leans toward the selected item. Opening an app shows the selected design's transition. Motion and sound can be switched off in Launcher settings.
 
 With either ninja design, a short crow flight and crow call play when you open an app. **Launcher settings**, directly below the design card, has separate switches for the crow motion and sound. The sound is a public-domain [American Crow recording by G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); no anime voice recording is included.
 
@@ -52,3 +52,5 @@ The default package ID remains `dev.nextechquantum.ninjatvhome` for upgrade comp
 ## Credit and license
 
 **Launcher foundation:** [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv), by its original contributors, under the [MIT license](LICENSE). Their launcher and compatibility improvements are the foundation of this project. The bundled designs and eye tracking are our additions. This project is not affiliated with CleanYourTV, Sony, or the streaming services shown in the example.
+
+**Storm artwork and layered weather effect:** adapted from [xxxpanixxx84-pixel/Android-TV-Launcher](https://github.com/xxxpanixxx84-pixel/Android-TV-Launcher), commit `a140750`, with credit to its creator. This project adds focus-directed rain and the OK lightning strike. The optional voice/effect clips used on a personal TV are excluded from this public repository.
