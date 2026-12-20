@@ -554,7 +554,8 @@ public class MainActivity extends FragmentActivity implements AppAdapter.TileLis
         getWindow().setBackgroundDrawable(null);
         wallpaperPlayer = new WallpaperPlayer(this, root, cfg);
         sky = findViewById(R.id.sky);
-        sky.setIntensity(cfg.skyIntensity);
+        // The Naruto scene paints its own sunset; a full-screen time-of-day tint hides the village.
+        sky.setIntensity(narutoSelected ? 0 : cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
         if (festive) glass.setAccent(festival.accentColor());
@@ -579,7 +580,7 @@ public class MainActivity extends FragmentActivity implements AppAdapter.TileLis
         heroDotsShown = cfg.cinematicDots;
         cinematicWhiteFocus = cfg.cinematicWhiteFocus;
         heroArtAlpha = cfg.cinematicArt / 100f;
-        if (cinematic) setUpCinematicShelf(cfg.cinematicScrim);
+        if (cinematic) setUpCinematicShelf(narutoSelected ? 0 : cfg.cinematicScrim);
         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
         // still follows the dock.
         if (!cfg.dockTitle) hero.setVisibility(View.GONE);

@@ -11,7 +11,6 @@ import com.badlogic.gdx.graphics.VertexAttribute;
 import com.badlogic.gdx.graphics.VertexAttributes;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 
@@ -22,7 +21,6 @@ public final class NarutoFireGame extends ApplicationAdapter {
     private static final float[] END_X = {35f, 165f, 315f, 470f, 330f, 1115f, 1320f, 1510f, 1655f};
     private static final float[] END_Y = {430f, 270f, 140f, 40f, 610f, 55f, 165f, 330f, 520f};
     private SpriteBatch batch;
-    private ShapeRenderer effects;
     private Texture village, naruto, tailAtlas;
     private Texture spark;
     private TextureRegion villageRegion, narutoRegion;
@@ -39,7 +37,6 @@ public final class NarutoFireGame extends ApplicationAdapter {
 
     @Override public void create() {
         batch = new SpriteBatch();
-        effects = new ShapeRenderer();
         camera = new OrthographicCamera();
         viewport = new FitViewport(W, H, camera);
         camera.setToOrtho(true, W, H);
@@ -109,6 +106,8 @@ public final class NarutoFireGame extends ApplicationAdapter {
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         batch.setProjectionMatrix(camera.combined);
+        // The last aura sprite leaves SpriteBatch tinted orange for the next frame.
+        batch.setColor(1f, 1f, 1f, 1f);
         batch.begin();
         batch.draw(villageRegion, 0, 0, W, H);
         batch.end();
@@ -155,18 +154,21 @@ public final class NarutoFireGame extends ApplicationAdapter {
 
     private void drawRasenganAndCloak() {
         Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         batch.begin();
         final float cx = 523f, cy = 325f;
-        float breathe = .5f + .5f * (float) Math.sin(seconds * 3.1f);
-        batch.setColor(.08f, .45f, 1f, .26f + breathe * .08f);
-        batch.draw(spark, cx - 111f, cy - 111f, 222f, 222f);
-        batch.setColor(.22f, .76f, 1f, .55f);
-        batch.draw(spark, cx - 73f, cy - 73f, 146f, 146f);
-        batch.setColor(.72f, .96f, 1f, .68f);
-        batch.draw(spark, cx - 39f, cy - 39f, 78f, 78f);
-        // Warm chakra leaks around the silhouette without covering the painted face.
+        // The character artwork already contains a detailed Rasengan. Animate small chakra
+        // lights inside that sphere instead of painting circles over its original strands.
+        for (int i = 0; i < 13; i++) {
+            float angle = seconds * (i % 2 == 0 ? 2.4f : -2.0f) + i * 2.39996f;
+            float radius = 19f + i % 4 * 13f;
+            float x = cx + radius * (float) Math.cos(angle);
+            float y = cy + radius * .78f * (float) Math.sin(angle);
+            float size = 8f + i % 3 * 3f;
+            batch.setColor(.32f, .88f, 1f, .36f);
+            batch.draw(spark, x - size / 2f, y - size / 2f, size, size);
+        }
+        // A soft halo follows the outline of the cloak; the village remains fully visible.
         final float[] auraX = {647f, 629f, 636f, 656f, 689f, 716f, 759f, 808f,
                 906f, 944f, 971f, 994f, 1017f, 1031f};
         final float[] auraY = {343f, 391f, 444f, 512f, 574f, 649f, 733f, 813f,
@@ -174,43 +176,11 @@ public final class NarutoFireGame extends ApplicationAdapter {
         for (int i = 0; i < auraX.length; i++) {
             float pulse = (float) Math.sin(seconds * (2.1f + i * .07f) + i * 1.8f);
             float size = 72f + pulse * 12f;
-            batch.setColor(1f, .32f + .08f * pulse, .025f, .27f + .08f * pulse);
+            batch.setColor(1f, .36f + .08f * pulse, .05f, .19f + .06f * pulse);
             batch.draw(spark, auraX[i] - size / 2f, auraY[i] - size / 2f, size, size);
         }
         batch.end();
-        batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        effects.setProjectionMatrix(camera.combined);
-        effects.begin(ShapeRenderer.ShapeType.Filled);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
-        for (int ring = 0; ring < 6; ring++) {
-            float radius = 39f + ring * 10f + 3f * (float) Math.sin(seconds * 3.2f + ring);
-            float start = seconds * (ring % 2 == 0 ? 2.3f : -2.7f) + ring * 1.04f;
-            effects.setColor(.28f + ring * .07f, .72f + ring * .04f, 1f, .40f);
-            for (int segment = 0; segment < 29; segment++) {
-                float a = start + segment * .068f;
-                float b = a + .068f;
-                effects.rectLine(cx + radius * (float) Math.cos(a),
-                        cy + radius * .82f * (float) Math.sin(a),
-                        cx + radius * (float) Math.cos(b),
-                        cy + radius * .82f * (float) Math.sin(b),
-                        ring % 2 == 0 ? 3f : 4f);
-            }
-        }
-        final float[] edgeX = {652f, 635f, 666f, 690f, 705f, 715f,
-                920f, 942f, 966f, 993f, 1020f, 1040f};
-        final float[] edgeY = {345f, 410f, 470f, 525f, 600f, 685f,
-                320f, 390f, 475f, 550f, 625f, 705f};
-        effects.setColor(1f, .34f, .03f, .35f);
-        for (int i = 0; i < edgeX.length; i++) {
-            float side = i < 6 ? -1f : 1f;
-            float flicker = (float) Math.sin(seconds * (3.4f + i * .13f) + i * 2.1f);
-            float x = edgeX[i], y = edgeY[i];
-            float tipX = x + side * (26f + flicker * 7f);
-            float tipY = y - 29f - i % 3 * 10f - flicker * 7f;
-            effects.triangle(x, y + 13f, tipX, tipY, x + side * 13f, y + 8f);
-        }
-        effects.end();
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        batch.setColor(1f, 1f, 1f, 1f);
     }
 
     private void updateTails() {
@@ -254,7 +224,7 @@ public final class NarutoFireGame extends ApplicationAdapter {
     }
 
     @Override public void dispose() {
-        batch.dispose(); effects.dispose(); village.dispose(); naruto.dispose();
+        batch.dispose(); village.dispose(); naruto.dispose();
         tailAtlas.dispose(); spark.dispose();
         tails.dispose(); fireShader.dispose();
     }
