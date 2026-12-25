@@ -1,7 +1,9 @@
 package com.gathin.tvhome;
 
 // Storm artwork and rendering adapted from xxxpanixxx84-pixel/Android-TV-Launcher,
-// commit a140750407b3ebc17a308c0974fd608c8d71a45e.
+// original layered scene: commit a140750407b3ebc17a308c0974fd608c8d71a45e.
+// Rain curtains and splash approach informed by the later 3.8.4 release;
+// geometry and effects below are adapted for our existing 1280x720 artwork.
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -30,9 +32,9 @@ import java.util.List;
  *      resolution/aspect ratio.
  *   2. Localized fiery-crimson cloud patches and one short lightning bolt on OK.
  *   3. Gothic skyline occlusion (storm_skyline_fg.webp) so dome & spires stay crisply in front.
- *   4. Far-distant & mid-ground misty atmospheric rain over the sky & city.
+ *   4. Drifting rain sheets plus batched distant and city rain.
  *   5. Hooded Assassin + stone parapet cutout (storm_assassin_fg.webp) in front of the city rain.
- *   6. Sparse, soft, low-contrast foreground rain in front of the Assassin.
+ *   6. Soft foreground rain and small impact splashes on the suit and parapet.
  */
 public final class StormLightningView extends View {
     private static final long FRAME_INTERVAL_MS = 28L; // ~35 fps: smooth and light on TV GPUs
@@ -56,6 +58,10 @@ public final class StormLightningView extends View {
     private final Paint rainPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Matrix wallpaperMatrix = new Matrix();
     private final Matrix radialMatrix = new Matrix();
+    private final float[] rainFarLines = new float[StormLightningEngine.RAIN_FAR_COUNT * 4];
+    private final float[] rainMidLines = new float[StormLightningEngine.RAIN_MID_COUNT * 4];
+    private final float[] rainFgLines = new float[StormLightningEngine.RAIN_FG_COUNT * 4];
+    private final float[] splashPoint = new float[2];
     private final float density;
 
     private Bitmap wallpaper;
@@ -281,7 +287,8 @@ public final class StormLightningView extends View {
             }
         }
 
-        // Layer 4: Far-distant & mid-ground misty atmospheric rain (behind Assassin, over city)
+        // Layer 4: drifting sheets and depth-separated rain behind the Assassin.
+        drawRainCurtains(canvas, w, h);
         drawRainLayers(canvas, w, h, 0, 1);
 
         // Layer 5: Hooded Assassin + stone parapet foreground cutout (IN FRONT OF city rain!)
@@ -291,6 +298,7 @@ public final class StormLightningView extends View {
 
         // Layer 6: Sparse, soft, low-contrast foreground rain (in front of Assassin)
         drawRainLayers(canvas, w, h, 2, 2);
+        drawSplashes(canvas);
     }
 
     private void updateCoverMatrices(int w, int h) {
@@ -385,6 +393,7 @@ public final class StormLightningView extends View {
 
     private void drawRainLayers(Canvas canvas, int w, int h, int minLayer, int maxLayer) {
         StormLightningEngine.RainDrop[] drops = engine.rainDrops();
+        int far = 0, mid = 0, fg = 0;
         for (int i = 0; i < drops.length; i++) {
             StormLightningEngine.RainDrop d = drops[i];
             if (d.layer < minLayer || d.layer > maxLayer) continue;
@@ -393,18 +402,62 @@ public final class StormLightningView extends View {
             float y0 = d.y * h;
             float dy = d.length * h;
             float dx = dy * wind;
-            int a = Math.min(255, Math.round(d.alpha * 255f));
+            float[] lines = d.layer == 0 ? rainFarLines : d.layer == 1 ? rainMidLines : rainFgLines;
+            int at = d.layer == 0 ? far : d.layer == 1 ? mid : fg;
+            lines[at++] = x0; lines[at++] = y0;
+            lines[at++] = x0 + dx; lines[at++] = y0 + dy;
+            if (d.layer == 0) far = at; else if (d.layer == 1) mid = at; else fg = at;
+        }
+        rainPaint.setStyle(Paint.Style.STROKE);
+        rainPaint.setStrokeCap(Paint.Cap.ROUND);
+        if (far > 0) {
+            rainPaint.setColor(Color.argb(24, 155, 175, 198));
+            rainPaint.setStrokeWidth(Math.max(.7f, .5f * density));
+            canvas.drawLines(rainFarLines, 0, far, rainPaint);
+        }
+        if (mid > 0) {
+            rainPaint.setColor(Color.argb(38, 170, 190, 210));
+            rainPaint.setStrokeWidth(Math.max(.8f, .72f * density));
+            canvas.drawLines(rainMidLines, 0, mid, rainPaint);
+        }
+        if (fg > 0) {
+            rainPaint.setColor(Color.argb(42, 185, 202, 221));
+            rainPaint.setStrokeWidth(Math.max(1f, .95f * density));
+            canvas.drawLines(rainFgLines, 0, fg, rainPaint);
+        }
+    }
 
-            // Cool dark storm-grey rain (never harsh bright white scratches on glass!)
-            if (d.layer == 0) {
-                rainPaint.setColor(Color.argb(a, 150, 162, 178));
-            } else if (d.layer == 1) {
-                rainPaint.setColor(Color.argb(a, 164, 176, 192));
-            } else {
-                rainPaint.setColor(Color.argb(a, 170, 182, 198));
-            }
-            rainPaint.setStrokeWidth(Math.max(0.65f, d.widthDp * density));
-            canvas.drawLine(x0, y0, x0 + dx, y0 + dy, rainPaint);
+    private void drawRainCurtains(Canvas canvas, int w, int h) {
+        rainPaint.setStyle(Paint.Style.STROKE);
+        rainPaint.setStrokeCap(Paint.Cap.BUTT);
+        for (StormLightningEngine.RainCurtain curtain : engine.curtains()) {
+            float x = curtain.x * w;
+            float drift = wind * h * .75f;
+            rainPaint.setColor(Color.argb(curtain.alpha, 175, 190, 210));
+            rainPaint.setStrokeWidth(curtain.width * w);
+            canvas.drawLine(x, -.1f * h, x + drift, 1.1f * h, rainPaint);
+        }
+        rainPaint.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    private void drawSplashes(Canvas canvas) {
+        rainPaint.setStyle(Paint.Style.STROKE);
+        rainPaint.setStrokeCap(Paint.Cap.ROUND);
+        for (StormLightningEngine.RainSplash splash : engine.splashes()) {
+            float progress = splash.age / splash.duration;
+            if (progress > .68f) continue;
+            splashPoint[0] = splash.x * 1280f;
+            splashPoint[1] = splash.y * 720f;
+            wallpaperMatrix.mapPoints(splashPoint);
+            float x = splashPoint[0], y = splashPoint[1];
+            int alpha = Math.round(44f * (1f - progress / .68f));
+            rainPaint.setColor(Color.argb(alpha, 200, 219, 236));
+            rainPaint.setStrokeWidth(Math.max(.8f, density * .6f));
+            float spread = (splash.onSuit ? 4f : 7f) * density * progress;
+            float rise = (splash.onSuit ? 6f : 9f) * density * progress;
+            canvas.drawLine(x, y, x - spread, y - rise, rainPaint);
+            canvas.drawLine(x, y, x + spread, y - rise * .75f, rainPaint);
+            if (!splash.onSuit) canvas.drawLine(x - spread, y + 1f, x + spread, y + 1f, rainPaint);
         }
     }
 }

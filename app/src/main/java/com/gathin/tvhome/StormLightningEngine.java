@@ -15,10 +15,7 @@ import java.util.Random;
  *   Each remote input lights up 1-2 localized cloud patches (CloudFlash) in fiery crimson, using the
  *   real cloud structure of storm_clouds_red_glow.webp, drawn behind storm_skyline_fg.webp.
  * - Zero red glow at rest; summoned only on remote control input.
- * - 3D-layered continuous slanted rain:
- *     Layer 0 (180 drops): Far distant misty rain behind Assassin over sky & distant city
- *     Layer 1 ( 80 drops): Mid-ground atmospheric city rain behind Assassin
- *     Layer 2 ( 24 drops): Sparse, soft, low-contrast foreground rain in front of Assassin
+ * - Depth-layered continuous slanted rain, drifting sheets and short impact splashes.
  */
 final class StormLightningEngine {
     static final int MAX_ACTIVE_EVENTS = 3;
@@ -41,10 +38,12 @@ final class StormLightningEngine {
     static final float SECONDARY_MAX_STRENGTH = 0.86f;
     static final long SECONDARY_MAX_DELAY_MS = 120L;
 
-    static final int RAIN_FAR_COUNT = 180;
-    static final int RAIN_MID_COUNT = 80;
-    static final int RAIN_FG_COUNT = 24;
+    static final int RAIN_FAR_COUNT = 420;
+    static final int RAIN_MID_COUNT = 280;
+    static final int RAIN_FG_COUNT = 36;
     static final int RAIN_COUNT = RAIN_FAR_COUNT + RAIN_MID_COUNT + RAIN_FG_COUNT;
+    static final int CURTAIN_COUNT = 10;
+    static final int SPLASH_COUNT = 42;
     static final float RAIN_SLANT = 0.20f; // ~11.3 deg subtle wind slant
 
     /** One localized red cloud illumination patch ("Wetterleuchten über den Wolken"). */
@@ -154,9 +153,37 @@ final class StormLightningEngine {
         }
     }
 
+    static final class RainCurtain {
+        float x;
+        final float width;
+        final float speed;
+        final int alpha;
+
+        RainCurtain(float x, float width, float speed, int alpha) {
+            this.x = x; this.width = width; this.speed = speed; this.alpha = alpha;
+        }
+    }
+
+    static final class RainSplash {
+        float x, y, age, duration;
+        boolean onSuit;
+    }
+
+    // Positions refer to the current 1280x720 artwork, not to screen pixels.
+    private static final float[] SUIT_ANCHORS = {
+            .17f,.25f, .22f,.28f, .26f,.32f, .25f,.40f, .28f,.49f,
+            .29f,.58f, .27f,.67f, .19f,.72f, .13f,.61f, .09f,.76f
+    };
+    private static final float[] STONE_ANCHORS = {
+            .28f,.75f, .35f,.72f, .43f,.78f, .49f,.85f, .58f,.91f,
+            .65f,.96f, .32f,.92f, .41f,.96f
+    };
+
     private final Random rng;
     private final List<FlashEvent> activeEvents = new ArrayList<>();
     private final RainDrop[] rainDrops = new RainDrop[RAIN_COUNT];
+    private final RainCurtain[] curtains = new RainCurtain[CURTAIN_COUNT];
+    private final RainSplash[] splashes = new RainSplash[SPLASH_COUNT];
     private long lastTriggerMs = Long.MIN_VALUE;
 
     StormLightningEngine() {
@@ -166,6 +193,25 @@ final class StormLightningEngine {
     StormLightningEngine(Random rng) {
         this.rng = rng;
         initRain();
+        for (int i = 0; i < CURTAIN_COUNT; i++) {
+            curtains[i] = new RainCurtain(range(-.2f, 1f), range(.018f, .055f),
+                    range(.006f, .016f), 5 + rng.nextInt(7));
+        }
+        for (int i = 0; i < SPLASH_COUNT; i++) {
+            RainSplash splash = new RainSplash();
+            splashes[i] = splash;
+            respawnSplash(splash, true);
+        }
+    }
+
+    private void respawnSplash(RainSplash splash, boolean startStaggered) {
+        splash.onSuit = rng.nextFloat() < .46f;
+        float[] anchors = splash.onSuit ? SUIT_ANCHORS : STONE_ANCHORS;
+        int at = rng.nextInt(anchors.length / 2) * 2;
+        splash.x = anchors[at] + range(-.008f, .008f);
+        splash.y = anchors[at + 1] + range(-.006f, .006f);
+        splash.duration = range(.32f, .72f);
+        splash.age = startStaggered ? rng.nextFloat() * splash.duration : 0f;
     }
 
     private void initRain() {
@@ -210,6 +256,9 @@ final class StormLightningEngine {
         return rainDrops;
     }
 
+    RainCurtain[] curtains() { return curtains; }
+    RainSplash[] splashes() { return splashes; }
+
     List<FlashEvent> activeEvents() {
         return Collections.unmodifiableList(activeEvents);
     }
@@ -236,6 +285,14 @@ final class StormLightningEngine {
                 d.y = -d.length - rng.nextFloat() * 0.16f;
                 d.x = range(-0.18f, 1.02f);
             }
+        }
+        for (RainCurtain curtain : curtains) {
+            curtain.x += curtain.speed * clampedDt + wind * clampedDt * .018f;
+            if (curtain.x > 1.2f) curtain.x = -.2f;
+        }
+        for (RainSplash splash : splashes) {
+            splash.age += clampedDt;
+            if (splash.age >= splash.duration) respawnSplash(splash, false);
         }
     }
 
