@@ -14,11 +14,9 @@ The screenshot shows the first included design, **Itachi Sharingan**: a rainy ni
 
 Open **Living TV Home → Launcher settings → Background design**. Use Left and Right on the remote to preview the two Itachi designs, Inosuke, Storm, Naruto, or **No design**, then press OK. Each design keeps its own motion: Itachi's eyes track focus; Inosuke's separate head layer turns and blue mist follows focus; Storm's rain leans toward the selected item; Naruto's chakra tails sway toward it while a Rasengan forms in his hand. Opening an app shows the selected design's transition. Motion and sound can be switched off in Launcher settings.
 
-With either ninja design, a short crow flight and crow call play when you open an app. **Launcher settings**, directly below the design card, has separate switches for the crow motion and sound. The sound is a public-domain [American Crow recording by G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg); no anime voice recording is included.
+Each design includes its own activation sound in `app/src/main/res/raw/`: the two Itachi designs, Inosuke, Storm, and Naruto. **Launcher settings** has a single sound switch for all designs. The fallback crow call is a public-domain [American Crow recording by G McGrane](https://commons.wikimedia.org/wiki/File:American_Crow.ogg).
 
-A personal build can place an optional `ninja_activation_local.m4a` in `app/src/main/res/raw/` to replace the crow sound. That file is ignored by Git and is never part of the public source.
-
-Naruto's scene is composed from separate village and character images with tails and Rasengan motion drawn in Java. On OK, the Rasengan flies toward the selected app. A personal build can add `naruto_rasengan_local.mp3` to `app/src/main/res/raw/` for the sound; this file is Git-ignored and not included in the public source.
+Naruto's scene is composed from separate village and character images with tails and Rasengan motion drawn in Java. On OK, the Rasengan flies toward the selected app and its activation sound plays when sound is enabled.
 
 To add a design to the source, place its image in `app/src/main/res/drawable-nodpi/`, add its title to `strings.xml`, and register it in `DesignCatalog.java`. Mark `ninjaEyes` as `false` unless the artwork uses the same eye coordinates; create a dedicated motion effect for a different face.
 
